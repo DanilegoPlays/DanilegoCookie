@@ -104,7 +104,7 @@ export function GraficoCookieCoin({ dados, simplificarNumero }) {
   ];
 
   return (
-    <svg width={width + 40} height={height} style={{ background: "white", borderRadius: 6 }}>
+    <svg viewBox={`0 0 ${width + 40} ${height}`} width={width + 40} height={height} style={{ width: "100%", maxWidth: width + 40, height: "auto", background: "white", borderRadius: 6, display: "block", margin: "0 auto" }}>
       {/* rótulos do gráfico */}
       {labels.map((l, i) => (
         <text

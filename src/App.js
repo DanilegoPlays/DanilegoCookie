@@ -39,6 +39,8 @@ import {SpawnCookieDourado as SpawnCookieDouradoFn, calcularProximoSpawn as calc
 import {SEGUNDOS_CPS_POR_COOKIE_COIN, FRACAO_CPS_POR_PLACA, COINS_POR_SEGUNDO_POR_PLACA, criarComprarCookieCoinNivel, criarAjustarPlacasLigadas, criarVenderCookieCoin, GraficoCookieCoin, criarAdicionarQuimica, criarDesfazerQuimica, criarBeberPocao, getCargasAtuais, MAX_CARGAS} from './minigame';
 import {CasasDecimais, simplificarNumero, simplificarNumeroPT, getMultiplicador, getMultiplicadorP, getNivelMaximoPlacas, getLitrosCafe} from './helper';
 
+
+
 function App() {
   // useStates principais
   const [contagem, setContagem] = useState(0); // contagem de cookies
@@ -61,7 +63,6 @@ function App() {
   const [temploSecretoClicado, setTemploSecretoClicado] = useState(false)
   // Qual índice do templo (em "Sua Produção") tem o ícone secreto escondido.
   const temploSecretoIndexRef = useRef(null);
- 
  
   // Minigames
   const [cookieCoin, setCookieCoin] = useState(DEFAULT_COOKIE_COIN);
@@ -100,6 +101,26 @@ function App() {
   const douradoSomRef = useRef(null);
   const spawnSomRef = useRef(null);
   const solSomRef = useRef(null);
+
+  // quando a tela tem menos de 1000px de largura, ativa o modo vertical
+  const MODO_VERTICAL = 1000;
+
+  function spriteStyle(sheet, spriteX, spriteY) {
+    const cols = CONQUISTA_SPRITE.colunas;
+    const rows = CONQUISTA_SPRITE.linhas;
+    const posX = cols > 1 ? (spriteX / (cols - 1)) * 100 : 0;
+    const posY = rows > 1 ? (spriteY / (rows - 1)) * 100 : 0;
+    return {
+      backgroundImage: `url(${sheet})`,
+      backgroundPosition: `${posX}% ${posY}%`,
+      backgroundSize: `${cols * 100}% ${rows * 100}%`,
+      imageRendering: 'pixelated',
+    };
+  }
+
+  function clampCoord(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
  
   // Inicializa os audios uma vez só
   useEffect(() => {
@@ -227,9 +248,71 @@ function App() {
   // Tooltip dos ícones de buff (estilo Cookie Clicker: só o ícone, hover mostra o efeito)
   const [hoveredBuff, setHoveredBuff] = useState(null);
   const [tooltipPosBuff, setTooltipPosBuff] = useState({ x: 0, y: 0 });
+  // Tooltip flutuante unificado para melhorias (nunca cortado por overflow nem fora da tela)
+  const [hoveredMelhoria, setHoveredMelhoria] = useState(null);
+  const [hoveredProducao, setHoveredProducao] = useState(null);
   // Feedback visual de arrastar-e-soltar
   const [arrastandoSobreFrasco, setArrastandoSobreFrasco] = useState(false);
   const [arrastandoSobreVovo, setArrastandoSobreVovo] = useState(false);
+  // Estado para arrastar frascos via touchscreen no mobile
+  const [touchDragFlask, setTouchDragFlask] = useState(null);
+  const touchDragFlaskRef = useRef(null);
+  const largeFlaskRef = useRef(null);
+  const vovoBtnRef = useRef(null);
+
+  // Detecção responsiva de tamanho da tela e modo mobile/vertical
+  const [viewportSize, setViewportSize] = useState(() => ({
+    width: typeof window !== "undefined" ? window.innerWidth : 1280,
+    height: typeof window !== "undefined" ? window.innerHeight : 800,
+  }));
+  const [alturaMobile, setAlturaMobile] = useState(74);
+  const menuSectionRef = useRef(null);
+  const isMobile = viewportSize.width <= MODO_VERTICAL;
+
+  useEffect(() => {
+    function handleResize() {
+      setViewportSize({
+        width: window.innerWidth,
+        height: window.innerHeight,
+      });
+    }
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", handleResize);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", handleResize);
+    }
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("orientationchange", handleResize);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener("resize", handleResize);
+      }
+    };
+  }, []);
+
+  // Ao voltar do modo mobile para desktop, garante uma tela válida no layout de 3 colunas
+  useEffect(() => {
+    if (!isMobile && (telaAtual === "minigames" || telaAtual === "upgrades")) {
+      setTelaAtual("jogo");
+    }
+  }, [isMobile, telaAtual]);
+
+  // Mede a altura real da seção-menus fixa no topo no modo mobile para nunca sobrepor o conteúdo
+  useEffect(() => {
+    if (!isMobile || telaAtual === "ascensão") return;
+    const el = menuSectionRef.current;
+    if (!el) return;
+    const updateMenuHeight = () => {
+      const h = el.getBoundingClientRect().height;
+      if (h > 0) setAlturaMobile(Math.ceil(h));
+    };
+    updateMenuHeight();
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(updateMenuHeight);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+  }, [isMobile, telaAtual, viewportSize.width]);
 
   // --- Easter egg: colorir a Vovó com a poção do Laboratório ---
   const VOVO_SPRITE_X = { verde: 5, vermelho: 6, azul: 7, amarelo: 8 };
@@ -364,8 +447,6 @@ function App() {
  
   }, [cookiesTotais, CPS, cpsEstavel, cookiePequenoClicado, madalenaClicada, temploSecretoClicado, icaroClicado, vovoTodasCoresClicado, laboratorio.descobertos, cookieCoin]);
  
- 
- 
   function checkConquista(conquista, state) {
     if (conquista.check) return conquista.check(state);
  
@@ -382,7 +463,6 @@ function App() {
         return false; // tipo não implementado ainda
     }
   }
- 
  
   // Monta o objeto de save a partir das refs, para ser passado a saveGame/Save.
   function montarSaveData() {
@@ -1275,17 +1355,114 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
     SpawnSol,
     mostrarAvisoPersistente
   });
-  // useStates para arrastar com o mouse a cidade
+  const adicionarQuimicaRef = useRef(AdicionarQuimica);
+  adicionarQuimicaRef.current = AdicionarQuimica;
+  const aplicarCorNaVovoRef = useRef(AplicarCorNaVovo);
+  aplicarCorNaVovoRef.current = AplicarCorNaVovo;
+
+  function verificarAlvoToqueFrasco(clientX, clientY) {
+    let sobreFrasco = false;
+    let sobreVovo = false;
+
+    const hitEl = typeof document !== "undefined" && typeof document.elementFromPoint === "function"
+      ? document.elementFromPoint(clientX, clientY)
+      : null;
+
+    if (hitEl) {
+      if (hitEl.closest?.(".large-flask")) sobreFrasco = true;
+      if (hitEl.closest?.("#Vovó")) sobreVovo = true;
+      const menuBtn = hitEl.closest?.(".seção-menus-mobile button");
+      if (menuBtn && /upgrades/i.test(menuBtn.textContent || "")) {
+        setTelaAtual("upgrades");
+      }
+    }
+
+    if (!sobreFrasco && largeFlaskRef.current) {
+      const r = largeFlaskRef.current.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+        sobreFrasco = true;
+      }
+    }
+
+    if (!sobreVovo && vovoBtnRef.current) {
+      const r = vovoBtnRef.current.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+        sobreVovo = true;
+      }
+    }
+
+    return { sobreFrasco, sobreVovo };
+  }
+
+  function iniciarTouchFrasco(e, color, spriteX) {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    setHoveredFrasco(null);
+    const dragData = { color, spriteX, x: touch.clientX, y: touch.clientY };
+    touchDragFlaskRef.current = dragData;
+    setTouchDragFlask(dragData);
+  }
+
+  function moverTouchFrasco(e) {
+    const atual = touchDragFlaskRef.current;
+    if (!atual) return;
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    if (e.cancelable) e.preventDefault();
+    const proximo = { ...atual, x: touch.clientX, y: touch.clientY };
+    touchDragFlaskRef.current = proximo;
+    setTouchDragFlask(proximo);
+    const { sobreFrasco, sobreVovo } = verificarAlvoToqueFrasco(touch.clientX, touch.clientY);
+    setArrastandoSobreFrasco(sobreFrasco);
+    setArrastandoSobreVovo(sobreVovo);
+  }
+
+  function finalizarTouchFrasco(e) {
+    const atual = touchDragFlaskRef.current;
+    if (!atual) return;
+    touchDragFlaskRef.current = null;
+    setTouchDragFlask(null);
+    setArrastandoSobreFrasco(false);
+    setArrastandoSobreVovo(false);
+
+    const touch = e.changedTouches?.[0] || e.touches?.[0];
+    const endX = touch ? touch.clientX : atual.x;
+    const endY = touch ? touch.clientY : atual.y;
+    const { sobreFrasco, sobreVovo } = verificarAlvoToqueFrasco(endX, endY);
+    if (sobreFrasco) {
+      adicionarQuimicaRef.current(atual.color);
+    } else if (sobreVovo && ["verde", "vermelho", "azul", "amarelo"].includes(atual.color)) {
+      aplicarCorNaVovoRef.current(atual.color);
+    }
+  }
+
+  useEffect(() => {
+    if (!touchDragFlask) return;
+    const onWinTouchMove = (ev) => moverTouchFrasco(ev);
+    const onWinTouchEnd = (ev) => finalizarTouchFrasco(ev);
+    window.addEventListener("touchmove", onWinTouchMove, { passive: false });
+    window.addEventListener("touchend", onWinTouchEnd);
+    window.addEventListener("touchcancel", onWinTouchEnd);
+    return () => {
+      window.removeEventListener("touchmove", onWinTouchMove);
+      window.removeEventListener("touchend", onWinTouchEnd);
+      window.removeEventListener("touchcancel", onWinTouchEnd);
+    };
+  });
+
+  // useStates para arrastar com o mouse ou touchscreen a cidade de Karaj
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const startRef = useRef({ x: 0, y: 0 });
   const posRef = useRef({ x: 0, y: 0 });
+  const lastPosRef = useRef({ x: 0, y: 0 });
+  const dragMovedRef = useRef(false);
  
-  const onMouseDown = criarOnMouseDown({ setDragging, startRef });
-  const onMouseMove = criarOnMouseMove({ dragging, startRef, posRef, setPos });
-  const onMouseUp = criarOnMouseUp({ setDragging, posRef, pos });
+  const onMouseDown = criarOnMouseDown({ setDragging, startRef, dragMovedRef });
+  const onMouseMove = criarOnMouseMove({ dragging, startRef, posRef, setPos, lastPosRef, dragMovedRef });
+  const onMouseUp = criarOnMouseUp({ setDragging, posRef, pos, lastPosRef });
  
-  const ColocarDistrito = criarColocarDistrito({modoConstrucao,setModoConstrucao,setAscensao,ascensao,mostrarAviso});
+  const ColocarDistrito = criarColocarDistrito({modoConstrucao,setModoConstrucao,setAscensao,ascensao,mostrarAviso,dragMovedRef});
  
   // Cálculos derivados de prestígio.
   // Math.max(0, ...) protege contra saves antigos/inconsistentes em que
@@ -1354,10 +1531,7 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
     }, 4000);
   }
 
-  // Atribui (ou remove, se upgradeId for null/'') uma melhoria de cookies
-  // (a mesma lista de sempre, melhorias/DEFAULT_MELHORIAS) a um slot de
-  // Upgrade Permanente. Só funciona durante a tela de ascensão — não faria
-  // sentido trocar isso no meio do jogo normal.
+  // Trocar Upgrade Permanente. Só funciona durante a tela de ascensão — não faria sentido trocar isso no meio do jogo normal.
   function SelecionarUpgradePermanente(slotIndex, upgradeId) {
     if (telaAtual !== "ascensão") return;
 
@@ -1378,10 +1552,7 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
     );
   }
   
-  // Gasta 1 Cookie Coin pra reativar o Laboratório depois de uma ascensão
-  // (construido reseta toda ascensão; desbloqueado é permanente, conquistado
-  // ao construir o Laboratório pela 1ª vez — isso já funciona via o
-  // useEffect acima, não precisa de coin nenhuma).
+  // Gasta 1 Cookie Coin pra ativar o Laboratório depois de uma ascensão
   function DesbloquearLaboratorioComCoin() {
     if (!laboratorio.desbloqueado) return;
     if (laboratorio.construido) return;
@@ -1391,15 +1562,75 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
     mostrarAvisoPersistente("Laboratório de Frascos reativado!");
   }
  
- 
- 
   // Funções de cookie dourado (implementadas em sorte.js)
   const cookieInstaneo = criarCookieInstaneo({CPS, contagem, setContagem, setCookiesTotais, setCookiesTotaisAscensao, mostrarAviso, simplificarNumero});
- 
   const efeitoCookieDourado = criarEfeitoCookieDourado({douradoSomRef, setDouradosTotais, setCookieDourado, setBuff, cookieInstaneo, mostrarAviso, buff});
   
+  const renderBotoesMenu = (modoMobile) => (
+    <div
+      ref={modoMobile ? menuSectionRef : undefined}
+      className={`seção-menus ${modoMobile ? "seção-menus-mobile" : ""}`}
+    >
+      <button
+        className={`portao-karaj ${telaAtual === "opções" ? "ativo" : ""}`}
+        onClick={() => setTelaAtual(telaAtual === "opções" ? "jogo" : "opções")}
+      >
+        Opções
+      </button>
+      <button
+        className={`portao-karaj ${telaAtual === "conquistas" ? "ativo" : ""}`}
+        onClick={() => setTelaAtual(telaAtual === "conquistas" ? "jogo" : "conquistas")}
+      >
+        Conquistas
+      </button>
+      <button
+        className={`portao-karaj ${telaAtual === "versao" ? "ativo" : ""}`}
+        onClick={() => setTelaAtual(telaAtual === "versao" ? "jogo" : "versao")}
+      >
+        Versões
+      </button>
+      {modoMobile && (
+        <>
+          <button
+            className={`portao-karaj ${telaAtual === "minigames" ? "ativo" : ""}`}
+            onClick={() => setTelaAtual(telaAtual === "minigames" ? "jogo" : "minigames")}
+          >
+            Minigames
+          </button>
+          <button
+            className={`portao-karaj ${telaAtual === "jogo" ? "ativo" : ""}`}
+            onClick={() => setTelaAtual("jogo")}
+          >
+            Cookie
+          </button>
+          <button
+            className={`portao-karaj ${telaAtual === "upgrades" ? "ativo" : ""}`}
+            onClick={() => setTelaAtual(telaAtual === "upgrades" ? "jogo" : "upgrades")}
+          >
+            Upgrades
+          </button>
+        </>
+      )}
+    </div>
+  );
+
+  const goldenCookieSize = clampCoord(Math.floor(Math.min(viewportSize.width, viewportSize.height) * 0.16), 52, 100);
+
   return (
-    <div className="App">
+    <div
+      className={`App ${isMobile ? "vertical-mode" : ""}`}
+      style={{ "--mobile-menu-h": `${alturaMobile}px` }}
+    >
+      {touchDragFlask && (
+        <div
+          className="flask-drag-ghost"
+          style={{
+            left: touchDragFlask.x,
+            top: touchDragFlask.y,
+            ...spriteStyle(conquistasSprite, touchDragFlask.spriteX, 9),
+          }}
+        />
+      )}
       
       {/* Avisos gerais */}
       <div
@@ -1426,13 +1657,48 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
           className="conquista-tooltip-fixo"
           style={{
             position: 'fixed',
-            left: tooltipConquista.x,
-            top: tooltipConquista.y,
+            left: clampCoord(tooltipConquista.x, 112, Math.max(112, viewportSize.width - 112)),
+            top: clampCoord(tooltipConquista.y, 90, Math.max(90, viewportSize.height - 16)),
             transform: 'translate(-50%, -100%)',
           }}
         >
           <strong>{tooltipConquista.conquista.obtido ? tooltipConquista.conquista.nome : '???'}</strong>
           <div>{tooltipConquista.conquista.obtido ? tooltipConquista.conquista.descricao : '???'}</div>
+        </div>
+      )}
+
+      {hoveredProducao && (
+        <div
+          className="conquista-tooltip-fixo"
+          style={{
+            position: 'fixed',
+            left: clampCoord(hoveredProducao.x, 120, Math.max(120, viewportSize.width - 120)),
+            top: clampCoord(hoveredProducao.y, 95, Math.max(95, viewportSize.height - 16)),
+            transform: 'translate(-50%, -100%)',
+          }}
+        >
+          <strong>{hoveredProducao.nome}</strong>
+          <div>Quantidade: {hoveredProducao.quantidade}</div>
+          <div>Cada {hoveredProducao.nome} produz {simplificarNumeroPT(hoveredProducao.cpsAtual)} CPS</div>
+          <div>Total: {simplificarNumeroPT(hoveredProducao.cpsTotal)} CPS</div>
+        </div>
+      )}
+
+      {hoveredMelhoria && (
+        <div
+          className="conquista-tooltip-fixo"
+          style={{
+            position: 'fixed',
+            left: clampCoord(hoveredMelhoria.x, 116, Math.max(116, viewportSize.width - 116)),
+            top: clampCoord(hoveredMelhoria.y, 12, Math.max(12, viewportSize.height - 130)),
+            transform: 'translate(-50%, 0)',
+          }}
+        >
+          <strong>{hoveredMelhoria.melhoria.nome}</strong>
+          <div>{hoveredMelhoria.melhoria.descricao}</div>
+          <div style={{ marginTop: 4 }}>
+            <img src={tinyCookie} alt="" className="preco-cookie-icone" /> {simplificarNumeroPT(hoveredMelhoria.melhoria.preço)}
+          </div>
         </div>
       )}
 
@@ -1453,7 +1719,7 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
             <div
               key={a.id}
               onClick={() => fecharAvisoPersistente(a.id)}
-              style={{pointerEvents: "auto", background: "rgba(0, 0, 0, 0.85)", color: "#ffd700", border: "2px solid #ffd700", borderRadius: "8px", padding: "12px 40px 12px 16px",fontSize: "15px",fontWeight: "bold",cursor: "pointer",maxWidth: "600px",position: "relative",boxShadow: "0 0 10px rgba(0,0,0,0.5)",display: "flex",alignItems: "center",gap: "14px",}}
+              style={{pointerEvents: "auto", background: "rgba(0, 0, 0, 0.85)", color: "#ffd700", border: "2px solid #ffd700", borderRadius: "8px", padding: "10px 36px 10px 14px",fontSize: "clamp(12px, 1.8vmin, 15px)",fontWeight: "bold",cursor: "pointer",maxWidth: "min(600px, calc(100vw - 16px))",position: "relative",boxShadow: "0 0 10px rgba(0,0,0,0.5)",display: "flex",alignItems: "center",gap: "14px",}}
               title="Clique para fechar"
             >
               {a.icone}
@@ -1481,9 +1747,17 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
       {cookieDourado && telaAtual !== "ascensão" &&
         <div
           onClick={efeitoCookieDourado}
-          style={{position: "fixed",left: cookieDourado.x,top: cookieDourado.y,width: "100px",height: "100px",cursor: "pointer",zIndex: 9999}}
+          style={{
+            position: "fixed",
+            left: clampCoord(cookieDourado.x, 8, Math.max(8, viewportSize.width - goldenCookieSize - 8)),
+            top: clampCoord(cookieDourado.y, isMobile ? alturaMobile + 6 : 8, Math.max(8, viewportSize.height - goldenCookieSize - 8)),
+            width: `${goldenCookieSize}px`,
+            height: `${goldenCookieSize}px`,
+            cursor: "pointer",
+            zIndex: 9999
+          }}
           className={`cookie-dourado ${cookieDourado.saindo ? 'saindo' : ''}`}>
-          <motion.img style={{height: "100px", width:"100px"}}
+          <motion.img style={{height: "100%", width: "100%"}}
           animate={{
             scale: [1, 1.1, 1],
             filter: ["brightness(1)", "brightness(1.1)", "brightness(1)"],
@@ -1509,31 +1783,21 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
         </div>
       }
       
+        {isMobile && telaAtual !== "ascensão" && renderBotoesMenu(true)}
+
         <div className="jogo">
-          {telaAtual !== "ascensão" && (
+          {telaAtual !== "ascensão" && (!isMobile || telaAtual === "minigames") && (
           <div className="lado-esquerdo">
 
-              {/* Botões para abrir menus de opções e conquistas */}
-              <div className="seção-menus">
-                <button
-                  className="portao-karaj"
-                  onClick={() => setTelaAtual(telaAtual === "opções" ? "jogo" : "opções")}
-                >
-                  Opções
-                </button>
-                <button
-                  className="portao-karaj"
-                  onClick={() => setTelaAtual(telaAtual === "conquistas" ? "jogo" : "conquistas")}
-                >
-                  Conquistas
-                </button>
-                <button
-                  className="portao-karaj"
-                  onClick={() => setTelaAtual(telaAtual === "versao" ? "jogo" : "versao")}
-                >
-                  Versões
-                </button>
-              </div>
+            {/* Contagem de Cookies secundária mobile */}
+              {(isMobile &&
+                <div className='seção-numero'>
+                <div className="numero-cookies">{`${simplificarNumeroPT(contagem)} de cookies`}</div>
+                <div className="numero-cps">{`Cookies por segundo: ${simplificarNumeroPT(CPS)}`}</div>
+                </div>)}
+
+              {/* Botões para abrir menus no modo desktop */}
+              {!isMobile && renderBotoesMenu(false)}
               <div className="seção-minigames">
                 <h3> Minigames</h3>
                 {cookieCoin.desbloqueado && (
@@ -1647,15 +1911,14 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                     <div className="templo-icone">
                       <img src={Karaj} alt={"Templo"}></img>
                     </div>
-                    {telaAtual === "jogo" && (
+                    {telaAtual !== "karaj" ? (
                       <button
                         className="portao-karaj"
                         onClick={() => setTelaAtual("karaj")}
                       >
                         Portão da Cidade
                       </button>
-                    )}
-                    {telaAtual === "karaj" && (
+                    ) : (
                       <button
                         className="portao-karaj"
                         onClick={() => setTelaAtual("jogo")}
@@ -1694,7 +1957,6 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                     const podeArrastar = !semCargas;
                     const spriteX = color === 'verde' ? 4 : color === 'vermelho' ? 5 : color === 'azul' ? 6 : 7;
                     const displaySpriteX = semCargas ? 3 : spriteX;
-                    const T = CONQUISTA_SPRITE.tamanho;
                     
                     const info = laboratorio.substancias[color];
 
@@ -1703,12 +1965,23 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                         <div
                           className="flask-icon"
                           draggable={podeArrastar}
-                          style={{width: T, height: T, backgroundImage: `url(${conquistasSprite})`, backgroundPosition: `-${displaySpriteX * T}px -${9 * T}px`, backgroundSize: `${CONQUISTA_SPRITE.colunas * T}px ${CONQUISTA_SPRITE.linhas * T}px`, cursor: podeArrastar ? 'grab' : 'not-allowed', opacity: semCargas ? 0.5 : 1}}
+                          style={{
+                            ...spriteStyle(conquistasSprite, displaySpriteX, 9),
+                            cursor: podeArrastar ? 'grab' : 'not-allowed',
+                            opacity: semCargas ? 0.5 : 1
+                          }}
                           onDragStart={(e) => {
                             if (!podeArrastar) { e.preventDefault(); return; }
                             e.dataTransfer.setData('text/plain', color);
                             e.dataTransfer.effectAllowed = 'copy';
                           }}
+                          onTouchStart={(e) => {
+                            if (!podeArrastar) return;
+                            iniciarTouchFrasco(e, color, displaySpriteX);
+                          }}
+                          onTouchMove={moverTouchFrasco}
+                          onTouchEnd={finalizarTouchFrasco}
+                          onTouchCancel={finalizarTouchFrasco}
                           onMouseEnter={(e) => {
                             const rect = e.currentTarget.getBoundingClientRect();
                             setTooltipPosFrasco({
@@ -1741,6 +2014,7 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                     })}
                 </div>
                 <div
+                  ref={largeFlaskRef}
                   className="large-flask frasco-wrapper"
                   style={{
                     margin: '20px auto',
@@ -1769,12 +2043,10 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                 >
                   {laboratorio.Frasco.length > 0 ? (
                     <div
-                      style={{width: CONQUISTA_SPRITE.tamanho * 2, height: CONQUISTA_SPRITE.tamanho * 2, backgroundImage: `url(${conquistasSprite})`,
-                        backgroundPosition: `-${(laboratorio.Frasco[0] === 'verde' ? 4 : laboratorio.Frasco[0] === 'vermelho' ? 5 : laboratorio.Frasco[0] === 'azul' ? 6 : 7) * CONQUISTA_SPRITE.tamanho * 2}px -${9 * CONQUISTA_SPRITE.tamanho * 2}px`,
-                        backgroundSize: `${CONQUISTA_SPRITE.colunas * CONQUISTA_SPRITE.tamanho * 2}px ${CONQUISTA_SPRITE.linhas * CONQUISTA_SPRITE.tamanho * 2}px`,
-                        margin: '0 auto',
+                      className="large-flask-sprite"
+                      style={{
+                        ...spriteStyle(conquistasSprite, laboratorio.Frasco[0] === 'verde' ? 4 : laboratorio.Frasco[0] === 'vermelho' ? 5 : laboratorio.Frasco[0] === 'azul' ? 6 : 7, 9),
                         cursor: 'pointer',
-                        imageRendering: 'pixelated'
                       }}
                       onMouseEnter={(e) => {
                         const rect = e.currentTarget.getBoundingClientRect();
@@ -1833,7 +2105,8 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                     />
                   ) : (
                     <div
-                      style={{width: CONQUISTA_SPRITE.tamanho * 2, height: CONQUISTA_SPRITE.tamanho * 2, backgroundImage: `url(${conquistasSprite})`, backgroundPosition: `-${3 * CONQUISTA_SPRITE.tamanho * 2}px -${9 * CONQUISTA_SPRITE.tamanho * 2}px`, backgroundSize: `${CONQUISTA_SPRITE.colunas * CONQUISTA_SPRITE.tamanho * 2}px ${CONQUISTA_SPRITE.linhas * CONQUISTA_SPRITE.tamanho * 2}px`, margin: '0 auto', imageRendering: 'pixelated'}}
+                      className="large-flask-sprite"
+                      style={spriteStyle(conquistasSprite, 3, 9)}
                         onMouseEnter={(e) => {
                           const rect = e.currentTarget.getBoundingClientRect();
                           setTooltipPosFrasco({
@@ -1861,8 +2134,8 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                       className="info-frasco"
                       style={{
                         position: "fixed",
-                        left: tooltipPosFrasco.x,
-                        top: tooltipPosFrasco.y,
+                        left: clampCoord(tooltipPosFrasco.x, 8, Math.max(8, viewportSize.width - 268)),
+                        top: clampCoord(tooltipPosFrasco.y, 60, Math.max(60, viewportSize.height - 60)),
                         transform: "translate(0, -50%)",
                         zIndex: 9999,
                         ...((hoveredFrasco.titulo === "Frasco Atual" || hoveredFrasco.titulo === "Frasco Vazio")
@@ -1986,26 +2259,30 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
 
               <h2 style={{ marginTop: 30 }}>Melhorias</h2>
                 {upgradesComprados.map((m, i) => {
-                  const T = CONQUISTA_SPRITE.tamanho;
                   const temSprite = typeof m.spriteX === 'number' && typeof m.spriteY === 'number';
                   return (
-                  <div key={m.indiceOriginal} className="upgrade-wrapper">
+                  <div
+                    key={m.id ?? i}
+                    className="upgrade-wrapper"
+                    onMouseEnter={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setHoveredMelhoria({ melhoria: m, x: rect.left + rect.width / 2, y: rect.bottom + 8 });
+                    }}
+                    onMouseLeave={() => setHoveredMelhoria(null)}
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setHoveredMelhoria(prev => prev?.melhoria?.id === m.id ? null : { melhoria: m, x: rect.left + rect.width / 2, y: rect.bottom + 8 });
+                    }}
+                  >
                     <button
                       className="melhorias"
                       style={{opacity: 1,cursor: "pointer",marginBottom: "8px",}}>
                       {temSprite ? (
-                        <div
-                          style={{width: T,height: T,backgroundImage: `url(${melhoriasSprite})`,backgroundPosition: `-${m.spriteX * T}px -${m.spriteY * T}px`,backgroundSize: `${CONQUISTA_SPRITE.colunas * T}px ${CONQUISTA_SPRITE.linhas * T}px`,imageRendering: 'pixelated'}}/>
+                        <div className="sprite-box" style={spriteStyle(melhoriasSprite, m.spriteX, m.spriteY)} />
                       ) : (
                         <span style={{fontSize: '11px'}}>{m.nome}</span>
                       )}
                     </button>
-
-                    <div className="info info-melhoria">
-                      <strong>{m.nome}</strong><br />
-                      {m.descricao}<br />
-                      <img src={tinyCookie} alt="" className="preco-cookie-icone" /> {simplificarNumeroPT(m.preço)}
-                    </div>
                   </div>
                   );
                   })}
@@ -2022,11 +2299,10 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                   nome + descrição num tooltip flutuante (renderizado fora da
                   grade pra escapar do overflow do container). */}
               <div className="conquistas-grade">
-                {conquistas.map((c) => {
-                  const T = CONQUISTA_SPRITE.tamanho;
+                {conquistas.map((c, idx) => {
                   return (
                     <div
-                      key={c.id}
+                      key={`${c.id}-${idx}`}
                       className={`conquista-caixa ${c.obtido ? 'obtida' : 'bloqueada'}`}
                       onMouseEnter={(e) => {
                         const rect = e.currentTarget.getBoundingClientRect();
@@ -2039,14 +2315,19 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                         });
                       }}
                       onMouseLeave={() => setTooltipConquista(null)}
+                      onClick={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setTooltipConquista(prev => prev?.conquista?.id === c.id ? null : {
+                          conquista: c,
+                          x: rect.left + rect.width / 2,
+                          y: rect.top - 10,
+                        });
+                      }}
                     >
                       {c.obtido && (
                         <div
                           className="conquista-icone"
-                          style={{
-                            backgroundImage: `url(${conquistasSprite})`,
-                            backgroundPosition: `-${c.spriteX * T}px -${c.spriteY * T}px`,
-                          }}
+                          style={spriteStyle(conquistasSprite, c.spriteX, c.spriteY)}
                         />
                       )}
                     </div>
@@ -2061,11 +2342,17 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                     onMouseDown={onMouseDown}
                     onMouseMove={onMouseMove}
                     onMouseUp={onMouseUp}
-                    onMouseLeave={onMouseUp}>
+                    onMouseLeave={onMouseUp}
+                    onTouchStart={onMouseDown}
+                    onTouchMove={onMouseMove}
+                    onTouchEnd={onMouseUp}
+                    onTouchCancel={onMouseUp}>
 
               {/* Botão que ativa o Modo Construção — fixo no canto inferior
                   esquerdo do .karaj-viewport (que é position:relative) */}
               <div className="modo-const"
+              onMouseDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
               style={{position: 'absolute',bottom: '20px',left: '20px',zIndex: 100,background: 'rgba(0,0,0,0.85)',padding: '15px',borderRadius: '12px',border: modoConstrucao.ativo ? '3px solid #ffd700' : '3px solid #666',minWidth: '200px'}}>
                   <button
                     
@@ -2334,7 +2621,6 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                                     )}
 
                                     {u.efeito === 'permanente' && u.comprado && (() => {
-                                      const T = CONQUISTA_SPRITE.tamanho;
                                       const idSelecionado = ascensao.upgradesPermanentes?.[i];
                                       const melhoriaAtual = idSelecionado
                                         ? DEFAULT_MELHORIAS.find(m => m.id === idSelecionado)
@@ -2355,14 +2641,8 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                                           >
                                             {melhoriaAtual && typeof melhoriaAtual.spriteX === 'number' ? (
                                               <div
-                                                style={{
-                                                  width: T,
-                                                  height: T,
-                                                  backgroundImage: `url(${melhoriasSprite})`,
-                                                  backgroundPosition: `-${melhoriaAtual.spriteX * T}px -${melhoriaAtual.spriteY * T}px`,
-                                                  backgroundSize: `${CONQUISTA_SPRITE.colunas * T}px ${CONQUISTA_SPRITE.linhas * T}px`,
-                                                  imageRendering: 'pixelated'
-                                                }}
+                                                className="sprite-box"
+                                                style={spriteStyle(melhoriasSprite, melhoriaAtual.spriteX, melhoriaAtual.spriteY)}
                                               />
                                             ) : (
                                               <span className="botao-slot-permanente-vazio">+</span>
@@ -2370,7 +2650,11 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                                           </button>
 
                                           {seletorPermanenteAberto === i && (
-                                            <div className="caixa-seletor-permanente">
+                                            <div
+                                              className="caixa-seletor-permanente"
+                                              onMouseDown={(e) => e.stopPropagation()}
+                                              onTouchStart={(e) => e.stopPropagation()}
+                                            >
                                               <button
                                                 className="opcao-seletor-permanente nenhum"
                                                 onClick={() => {
@@ -2402,14 +2686,10 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                                                     {typeof melhoriaSelecionada.spriteX === 'number' && (
                                                       <div
                                                         style={{
-                                                          width: T,
-                                                          height: T,
-                                                          zIndex:99999,
+                                                          width: "var(--sprite-size)",
+                                                          height: "var(--sprite-size)",
                                                           flexShrink: 0,
-                                                          backgroundImage: `url(${melhoriasSprite})`,
-                                                          backgroundPosition: `-${melhoriaSelecionada.spriteX * T}px -${melhoriaSelecionada.spriteY * T}px`,
-                                                          backgroundSize: `${CONQUISTA_SPRITE.colunas * T}px ${CONQUISTA_SPRITE.linhas * T}px`,
-                                                          imageRendering: 'pixelated'
+                                                          ...spriteStyle(melhoriasSprite, melhoriaSelecionada.spriteX, melhoriaSelecionada.spriteY),
                                                         }}
                                                       />
                                                     )}
@@ -2457,7 +2737,7 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
             </div>
           )}
 
-          {telaAtual !== "ascensão" && (
+          {telaAtual !== "ascensão" && (!isMobile || telaAtual === "jogo") && (
           <div className="lado-meio">
               <div className="seção-cookie">
 
@@ -2501,7 +2781,13 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                 {hoveredBuff && (
                   <div
                     className="info-frasco"
-                    style={{position: "fixed",left: tooltipPosBuff.x,top: tooltipPosBuff.y,transform: "translate(0, -50%)",zIndex: 9999}}>
+                    style={{
+                      position: "fixed",
+                      left: clampCoord(tooltipPosBuff.x, 8, Math.max(8, viewportSize.width - 268)),
+                      top: clampCoord(tooltipPosBuff.y, 60, Math.max(60, viewportSize.height - 60)),
+                      transform: "translate(0, -50%)",
+                      zIndex: 9999
+                    }}>
                     <strong style={{ color: hoveredBuff.debuff ? '#ff5252' : '#ffd700' }}>{hoveredBuff.nome}</strong><br />
                     {hoveredBuff.tipo === "CPS" && `${hoveredBuff.mult}x CPS`}
                     {hoveredBuff.tipo === "Click" && `${hoveredBuff.mult}x Clique`}
@@ -2523,9 +2809,8 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
 
                 {/* Contagem de Cookies */}
                 <div className='seção-numero'>
-                <div style={{ fontSize: "40px", margin: "20px 0" }}>{`${simplificarNumeroPT(contagem)} de cookies`}</div>
-                <div style={{ fontSize: "20px", margin: "20px 0" }}>{`Cookies por segundo: ${simplificarNumeroPT(CPS)}`}</div>
-                <script src="cookie.js"></script>
+                <div className="numero-cookies">{`${simplificarNumeroPT(contagem)} de cookies`}</div>
+                <div className="numero-cps">{`Cookies por segundo: ${simplificarNumeroPT(CPS)}`}</div>
                 </div>
 
                 
@@ -2537,12 +2822,12 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                   draggable={false}
                   animate={controls}
                   whileHover={{
-                    scale: 1.1,
+                    scale: 1.05,
                     filter: "brightness(1.1)",
                     transition: { duration: 0.3, repeat: Infinity, repeatType: "reverse" },
                   }}
                   whileTap={{ scale: 0.95 }}
-                  style={{ width: "400px", cursor: "pointer", borderRadius: "50%", userSelect: "none", }}
+                  style={{ cursor: "pointer", borderRadius: "50%", userSelect: "none" }}
                 />
 
                 {/* Numerinhos */}
@@ -2606,7 +2891,34 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                             const temTemploSecreto = c.nome === "Templo de Karaj" && c.quantidade > 20 && i === temploSecretoIndexRef.current && !temploSecretaObtida;
                             
                             return (
-                            <div key={i} className="icone-wrapper" style={{cursor: "pointer", position: "relative" }}>
+                            <div
+                              key={i}
+                              className="icone-wrapper"
+                              style={{cursor: "pointer", position: "relative" }}
+                              onMouseEnter={(e) => {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                setHoveredProducao({
+                                  nome: c.nome,
+                                  quantidade: c.quantidade,
+                                  cpsAtual,
+                                  cpsTotal,
+                                  x: rect.left + rect.width / 2,
+                                  y: rect.top - 8,
+                                });
+                              }}
+                              onMouseLeave={() => setHoveredProducao(null)}
+                              onClick={(e) => {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                setHoveredProducao(prev => prev?.nome === c.nome ? null : {
+                                  nome: c.nome,
+                                  quantidade: c.quantidade,
+                                  cpsAtual,
+                                  cpsTotal,
+                                  x: rect.left + rect.width / 2,
+                                  y: rect.top - 8,
+                                });
+                              }}
+                            >
                               {/* Ícone secreto atrás do templo escolhido */}
                               {temTemploSecreto && (
                                 <img
@@ -2630,12 +2942,7 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                                 className="icone-pequeno"
                                 style={{ position: "relative", zIndex: 10 }}
                               />
-                              <div className="info">
-                                <strong>{c.nome}</strong><br />
-                                  Quantidade: {c.quantidade} <br />
-                                  Cada {c.nome} está produzindo {simplificarNumeroPT(cpsAtual)} CPS,<br />
-                                  para um total de {simplificarNumeroPT(cpsTotal)} CPS
-                              </div>
+
                             </div>
                           );
                           })}
@@ -2649,32 +2956,48 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
           </div>
           )}
 
-          {telaAtual === "jogo" && (
+          {((!isMobile && telaAtual === "jogo") || (isMobile && telaAtual === "upgrades")) && (
             <div className='lado-direito'>
+
+              {/* Contagem de Cookies secundária mobile */}
+              {(isMobile &&
+                <div className='seção-numero'>
+                <div className="numero-cookies">{`${simplificarNumeroPT(contagem)} de cookies`}</div>
+                <div className="numero-cps">{`Cookies por segundo: ${simplificarNumeroPT(CPS)}`}</div>
+                </div>)}
+
+
               <div className="seção-upgrades">
                 {upgradesOrdenados.map((m, i) => {
-                  const T = CONQUISTA_SPRITE.tamanho;
                   const temSprite = typeof m.spriteX === 'number' && typeof m.spriteY === 'number';
                   return (
-                  <div key={m.indiceOriginal} className="upgrade-wrapper">
+                  <div
+                    key={m.indiceOriginal}
+                    className="upgrade-wrapper"
+                    onMouseEnter={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setHoveredMelhoria({ melhoria: m, x: rect.left + rect.width / 2, y: rect.bottom + 8 });
+                    }}
+                    onMouseLeave={() => setHoveredMelhoria(null)}
+                    onTouchStart={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setHoveredMelhoria({ melhoria: m, x: rect.left + rect.width / 2, y: rect.bottom + 8 });
+                    }}
+                  >
                     <button
                       className="melhorias"
-                      onClick={() => ComprarMelhoria(m.indiceOriginal)}
+                      onClick={() => {
+                        setHoveredMelhoria(null);
+                        ComprarMelhoria(m.indiceOriginal);
+                      }}
                       disabled={contagem < m.preço}
-                      style={{opacity: contagem < m.preço ? 0.6 : 1,cursor: contagem < m.preço ? "auto" : "pointer",marginBottom: "8px",}}>
+                      style={{opacity: contagem < m.preço ? 0.6 : 1,cursor: contagem < m.preço ? "auto" : "pointer"}}>
                       {temSprite ? (
-                        <div
-                          style={{width: T,height: T,backgroundImage: `url(${melhoriasSprite})`,backgroundPosition: `-${m.spriteX * T}px -${m.spriteY * T}px`,backgroundSize: `${CONQUISTA_SPRITE.colunas * T}px ${CONQUISTA_SPRITE.linhas * T}px`,imageRendering: 'pixelated'}}/>
+                        <div className="sprite-box" style={spriteStyle(melhoriasSprite, m.spriteX, m.spriteY)} />
                       ) : (
                         <span style={{fontSize: '11px'}}>{m.nome}</span>
                       )}
                     </button>
-
-                    <div className="info info-melhoria">
-                      <strong>{m.nome}</strong><br />
-                      {m.descricao}<br />
-                      <img src={tinyCookie} alt="" className="preco-cookie-icone" /> {simplificarNumeroPT(m.preço)}
-                    </div>
                   </div>
                   );
                   })}
@@ -2682,7 +3005,7 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
               <div className="seção-construções">
 
                 {/* Comprar múltiplas construções */}
-              <div className="controles-multiplicador" style={{ display: 'flex', gap: '5px', marginBottom: '15px' }}>
+              <div className="controles-multiplicador">
                 <span>Comprar:</span>
                 <button 
                   onClick={() => setMultiplicador(1)} 
@@ -2714,15 +3037,27 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                   const éVovo = c.nome === "Vovó";
 
                   return (
-                    <div key={c.indiceOriginal} className="construção-wrapper">
+                    <div
+                      key={c.id ?? c.nome ?? i}
+                      className="construção-wrapper"
+                      onTouchStart={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setTooltipPos({
+                          x: isMobile ? rect.left + rect.width / 2 : rect.left - 10,
+                          y: isMobile ? rect.top - 8 : rect.top + rect.height / 2
+                        });
+                        setHoveredConstrucao(c);
+                      }}
+                    >
                       <button 
+                        ref={éVovo ? vovoBtnRef : undefined}
                         key={c.nome}
                         className="construções" 
                         onMouseEnter={(e) => {
                           const rect = e.currentTarget.getBoundingClientRect();
                           setTooltipPos({
-                            x: rect.left - 10,
-                            y: rect.top + rect.height / 2
+                            x: isMobile ? rect.left + rect.width / 2 : rect.left - 10,
+                            y: isMobile ? rect.top - 8 : rect.top + rect.height / 2
                           });
                           setHoveredConstrucao(c);
                         }}
@@ -2755,14 +3090,10 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
                       >
                         <div className="construções-icone">
                           {éVovo && vovoCor ? (
-                            <div style={{
-                              width: CONQUISTA_SPRITE.tamanho * 2,
-                              height: CONQUISTA_SPRITE.tamanho * 2,
-                              backgroundImage: `url(${conquistasSprite})`,
-                              backgroundPosition: `-${VOVO_SPRITE_X[vovoCor] * CONQUISTA_SPRITE.tamanho * 2}px -${2 * CONQUISTA_SPRITE.tamanho * 2}px`,
-                              backgroundSize: `${CONQUISTA_SPRITE.colunas * CONQUISTA_SPRITE.tamanho * 2}px ${CONQUISTA_SPRITE.linhas * CONQUISTA_SPRITE.tamanho * 2}px`,
-                              imageRendering: 'pixelated'
-                            }} />
+                            <div
+                              className="sprite-box"
+                              style={spriteStyle(conquistasSprite, VOVO_SPRITE_X[vovoCor], 2)}
+                            />
                           ) : (
                             <img src={c.icone} alt={c.nome}></img>
                           )}
@@ -2794,7 +3125,17 @@ function comprarConstrucao(indice, quantidadeDesejada = 1) {
               {hoveredConstrucao && (
                 <div
                   className="info-const"
-                  style={{position: "fixed",left: tooltipPos.x,top: tooltipPos.y,transform: "translate(-100%, -50%)",zIndex: 9999}}>
+                  style={{
+                    position: "fixed",
+                    left: isMobile
+                      ? clampCoord(tooltipPos.x, 128, Math.max(128, viewportSize.width - 128))
+                      : clampCoord(tooltipPos.x, 250, Math.max(250, viewportSize.width - 8)),
+                    top: isMobile
+                      ? clampCoord(tooltipPos.y, alturaMobile + 90, Math.max(alturaMobile + 90, viewportSize.height - 16))
+                      : clampCoord(tooltipPos.y, 60, Math.max(60, viewportSize.height - 60)),
+                    transform: isMobile ? "translate(-50%, -100%)" : "translate(-100%, -50%)",
+                    zIndex: 9999
+                  }}>
                   <strong>{hoveredConstrucao.nome}</strong><br />
                   {hoveredConstrucao.descricao}<br />
                   CPS: {simplificarNumeroPT(CpsConstrucao(hoveredConstrucao))}

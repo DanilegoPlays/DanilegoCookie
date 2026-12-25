@@ -57,13 +57,15 @@ export const DEFAULT_MELHORIAS = [
     {nome: "Vovós Extra Velhas", preço: 100_000, efeito:'duplicarVovo', id: 'vovo4', comprado: false, descricao: "Vovós 2 vezes mais eficientes!", spriteX: 3, spriteY: 1},
     {nome: "Vovós Unidas", preço: 10_000_000, efeito:'duplicarVovo', id: 'vovo5', comprado: false, descricao: "Vovós 2 vezes mais eficientes!", spriteX: 4, spriteY: 1},
     {nome: "Vovós... Vovós?", preço: 100_000_000, efeito:'duplicarVovo', id: 'vovo6', comprado: false, descricao: "Vovós 2 vezes mais eficientes!", spriteX: 5, spriteY: 1},
+    {nome: "Receita Secreta", preço: 10_000_000_000, efeito:'duplicarVovo', id: 'vovo7', comprado: false, descricao: "Espero que ninguém roube! Vovós 2 vezes mais eficientes!", spriteX: 6, spriteY: 1},
     // Fazenda
     {nome: "Enxada de Pedra", preço: 1000, efeito:'duplicarFazenda', id: 'fazenda1', comprado: false, descricao: "Fazendas 2 vezes mais eficientes!", spriteX: 0, spriteY: 2},
     {nome: "Fertilizante", preço: 5000, efeito:'duplicarFazenda', id: 'fazenda2', comprado: false, descricao: "Fazendas 2 vezes mais eficientes!", spriteX: 1, spriteY: 2},
     {nome: "Enxada de Ferro", preço: 50_000, efeito:'duplicarFazenda', id: 'fazenda3', comprado: false, descricao: "Fazendas 2 vezes mais eficientes!", spriteX: 2, spriteY: 2},
     {nome: "Mais Hectares", preço: 5_000_000, efeito:'duplicarFazenda', id: 'fazenda4', comprado: false, descricao: "Fazendas 2 vezes mais eficientes!", spriteX: 3, spriteY: 2},
     {nome: "Novos Tratores", preço: 500_000_000, efeito:'duplicarFazenda', id: 'fazenda5', comprado: false, descricao: "Fazendas 2 vezes mais eficientes!", spriteX: 4, spriteY: 2},
-    {nome: "Aspersores de Irídio", preço: 50_000_000_000, efeito:'duplicarFazenda', id: 'fazenda6', comprado: false, descricao: "Fazendas 2 vezes mais eficientes!", spriteX: 5, spriteY: 2},
+    {nome: "Aspersores de Irídio", preço: 50_000_000_000, efeito:'duplicarFazenda', id: 'fazenda6', comprado: false, descricao: "Fazenda automática! Fazendas 2 vezes mais eficientes!", spriteX: 5, spriteY: 2},
+    {nome: "Oxicookies", preço: 50_000_000_000_000, efeito:'duplicarFazenda', id: 'fazenda7', comprado: false, descricao: "Oxicocos dão uma grana! Fazendas 2 vezes mais eficientes!", spriteX: 6, spriteY: 2},
     // Minas
     {nome: "Picareta de Jardim", preço: 11_000, efeito:'duplicarMinas', id: 'mina1', comprado: false, descricao: "Minas 2 vezes mais eficientes!", spriteX: 0, spriteY: 3},
     {nome: "Picareta de Madeira", preço: 55_000, efeito:'duplicarMinas', id: 'mina2', comprado: false, descricao: "Minas 2 vezes mais eficientes!", spriteX: 1, spriteY: 3},
@@ -71,6 +73,7 @@ export const DEFAULT_MELHORIAS = [
     {nome: "Picareta de Ferro", preço: 55_000_000, efeito:'duplicarMinas', id: 'mina4', comprado: false, descricao: "Minas 2 vezes mais eficientes!", spriteX: 3, spriteY: 3},
     {nome: "Picareta de Esmeralda", preço: 5_500_000_000, efeito:'duplicarMinas', id: 'mina5', comprado: false, descricao: "Minas 2 vezes mais eficientes!", spriteX: 4, spriteY: 3},
     {nome: "Picareta de Rubi", preço: 550_000_000_000, efeito:'duplicarMinas', id: 'mina6', comprado: false, descricao: "Minas 2 vezes mais eficientes!", spriteX: 5, spriteY: 3},
+    {nome: "Picareta de Diamante", preço: 550_000_000_000_000, efeito:'duplicarMinas', id: 'mina7', comprado: false, descricao: "A Mais icônica! Minas 2 vezes mais eficientes!", spriteX: 6, spriteY: 3},
     // Fábrica
     {nome: "Engrenagens Melhores", preço: 120_000, efeito:'duplicarFabrica', id: 'fabrica1', comprado: false, descricao: "Fábricas 2 vezes mais eficientes!", spriteX: 0, spriteY: 4},
     {nome: "Energia Sustentável", preço: 600_000, efeito:'duplicarFabrica', id: 'fabrica2', comprado: false, descricao: "Fábricas 2 vezes mais eficientes!", spriteX: 1, spriteY: 4},
@@ -78,13 +81,15 @@ export const DEFAULT_MELHORIAS = [
     {nome: "Super Fábrica", preço: 600_000_000, efeito:'duplicarFabrica', id: 'fabrica4', comprado: false, descricao: "Fábricas 2 vezes mais eficientes!", spriteX: 3, spriteY: 4},
     {nome: "Automação do Create", preço: 60_000_000_000, efeito:'duplicarFabrica', id: 'fabrica5', comprado: false, descricao: "Fábricas 2 vezes mais eficientes!", spriteX: 4, spriteY: 4},
     {nome: "Fumaça Limpa", preço: 6_000_000_000_000, efeito:'duplicarFabrica', id: 'fabrica6', comprado: false, descricao: "Fábricas 2 vezes mais eficientes!", spriteX: 5, spriteY: 4},
+    {nome: "Engrenagens de Diamante", preço: 6_000_000_000_000_000, efeito:'duplicarFabrica', id: 'fabrica7', comprado: false, descricao: "Fábricas 2 vezes mais eficientes!", spriteX: 6, spriteY: 4},
     // Computador
     {nome: "Refrigeração", preço: 1_300_000, efeito:'duplicarPC', id: 'PC1', comprado: false, descricao: "Computadores 2 vezes mais eficientes!", spriteX: 0, spriteY: 5},
     {nome: "Atualização de Software", preço: 6_500_000, efeito:'duplicarPC', id: 'PC2', comprado: false, descricao: "Computadores 2 vezes mais eficientes!", spriteX: 1, spriteY: 5},
     {nome: "Novo Processador", preço: 65_000_000, efeito:'duplicarPC', id: 'PC3', comprado: false, descricao: "Computadores 2 vezes mais eficientes!", spriteX: 2, spriteY: 5},
-    {nome: "Memória SSD", preço: 6_500_000_000, efeito:'duplicarPC', id: 'PC4', comprado: false, descricao: "Tá caro demais essa memória RAM! Computadores 2 vezes mais eficientes!", spriteX: 3, spriteY: 5},
+    {nome: "Memória SSD", preço: 6_500_000_000, efeito:'duplicarPC', id: 'PC4', comprado: false, descricao: "Acelera muito o PC! Computadores 2 vezes mais eficientes!", spriteX: 3, spriteY: 5},
     {nome: "Formatação", preço: 650_000_000_000, efeito:'duplicarPC', id: 'PC5', comprado: false, descricao: "Computadores 2 vezes mais eficientes!", spriteX: 4, spriteY: 5},
-    {nome: "Mais Memória RAM", preço: 65_000_000_000_000, efeito:'duplicarPC', id: 'PC6', comprado: false, descricao: "Computadores 2 vezes mais eficientes!", spriteX: 5, spriteY: 5},
+    {nome: "Mais Memória RAM", preço: 65_000_000_000_000, efeito:'duplicarPC', id: 'PC6', comprado: false, descricao: "Tá caro demais essa memória RAM! Computadores 2 vezes mais eficientes!", spriteX: 5, spriteY: 5},
+    {nome: "Cooler com água", preço: 65_000_000_000_000, efeito:'duplicarPC', id: 'PC7', comprado: false, descricao: "Computadores 2 vezes mais eficientes!", spriteX: 6, spriteY: 5},
     // Banco
     {nome: "Cartão Sem Anuidade", preço: 14_000_000, efeito:'duplicarBanco', id: 'banco1', comprado: false, descricao: "Bancos 2 vezes mais eficientes!", spriteX: 0, spriteY: 6},
     {nome: "Cofres de Cookie", preço: 70_000_000, efeito:'duplicarBanco', id: 'banco2', comprado: false, descricao: "Bancos 2 vezes mais eficientes!", spriteX: 1, spriteY: 6},
@@ -92,27 +97,31 @@ export const DEFAULT_MELHORIAS = [
     {nome: "Super Banco", preço: 70_000_000_000, efeito:'duplicarBanco', id: 'banco4', comprado: false, descricao: "Bancos 2 vezes mais eficientes!", spriteX: 3, spriteY: 6},
     {nome: "Corretores Corredores", preço: 7_000_000_000_000, efeito:'duplicarBanco', id: 'banco5', comprado: false, descricao: "Bancos 2 vezes mais eficientes!", spriteX: 4, spriteY: 6},
     {nome: "Cartão Cookie Black", preço: 700_000_000_000_000, efeito:'duplicarBanco', id: 'banco6', comprado: false, descricao: "Bancos 2 vezes mais eficientes!", spriteX: 5, spriteY: 6},
+    {nome: "Isenção de Taxas", preço: 700_000_000_000_000_000, efeito:'duplicarBanco', id: 'banco7', comprado: false, descricao: "Na verdade as taxas estão escondidas agora. Bancos 2 vezes mais eficientes!", spriteX: 6, spriteY: 6},
     // Karaj
     {nome: "Torres mais Pontudas", preço: 177_777_777, efeito:'duplicarTemplo', id: 'karaj1', comprado: false, descricao: "Templos 2 vezes mais eficientes!", spriteX: 0, spriteY: 7},
     {nome: "Festival do Sol", preço: 777_777_777, efeito:'duplicarTemplo', id: 'karaj2', comprado: false, descricao: "Templos 2 vezes mais eficientes!", spriteX: 1, spriteY: 7},
     {nome: "Conexão Espiritual", preço: 7_777_777_777, efeito:'duplicarTemplo', id: 'karaj3', comprado: false, descricao: "Templos 2 vezes mais eficientes!", spriteX: 2, spriteY: 7},
     {nome: "Louvor com Fervor", preço: 777_777_777_777, efeito:'duplicarTemplo', id: 'karaj4', comprado: false, descricao: "Templos 2 vezes mais eficientes!", spriteX: 3, spriteY: 7},
     {nome: "Santo Padeiro", preço: 77_777_777_777_777, efeito:'duplicarTemplo', id: 'karaj5', comprado: false, descricao: "Templos 2 vezes mais eficientes!", spriteX: 4, spriteY: 7},
-    {nome: "Dunas de Karaj", preço: 7_777_777_777_777_777, efeito:'duplicarTemplo', id: 'karaj6', comprado: false, descricao: "Templos 2 vezes mais eficientes!", spriteX: 5, spriteY: 7},
+    {nome: "Dunas de Karaj", preço: 7_777_777_777_777_000, efeito:'duplicarTemplo', id: 'karaj6', comprado: false, descricao: "Templos 2 vezes mais eficientes!", spriteX: 5, spriteY: 7},
+    {nome: "Panteão do Cookie", preço: 7_777_777_777_777_000_000, efeito:'duplicarTemplo', id: 'karaj7', comprado: false, descricao: "Templos 2 vezes mais eficientes!", spriteX: 6, spriteY: 7},
     // Laboratórios
     {nome: "Nova fórmula", preço: 3_300_000_000, efeito:'duplicarLab', id: 'lab1', comprado: false, descricao: "Laboratórios 2 vezes mais eficientes!", spriteX: 0, spriteY: 8},
     {nome: "Ciência Maluca", preço: 15_000_000_000, efeito:'duplicarLab', id: 'lab2', comprado: false, descricao: "Laboratórios 2 vezes mais eficientes!", spriteX: 1, spriteY: 8},
-    {nome: "Jalecos Mais Brancos", preço: 150_000_000_000, efeito:'duplicarLab', id: 'lab3', comprado: false, descricao: "Laboratórios 2 vezes mais eficientes!", spriteX: 2, spriteY: 8},
+    {nome: "Jalecos Limpos", preço: 150_000_000_000, efeito:'duplicarLab', id: 'lab3', comprado: false, descricao: "Laboratórios 2 vezes mais eficientes!", spriteX: 2, spriteY: 8},
     {nome: "Massa de Cookie Química", preço: 15_000_000_000_000, efeito:'duplicarLab', id: 'lab4', comprado: false, descricao: "Laboratórios 2 vezes mais eficientes!", spriteX: 3, spriteY: 8},
     {nome: "Experimentos Ilegais", preço: 1_500_000_000_000_000, efeito:'duplicarLab', id: 'lab5', comprado: false, descricao: "Laboratórios 2 vezes mais eficientes!", spriteX: 4, spriteY: 8},
     {nome: "Teoria Geral dos Cookies", preço: 150_000_000_000_000_000, efeito:'duplicarLab', id: 'lab6', comprado: false, descricao: "Laboratórios 2 vezes mais eficientes!", spriteX: 5, spriteY: 8},
+    {nome: "Alquimia de Newton", preço: 150_000_000_000_000_000_000, efeito:'duplicarLab', id: 'lab7', comprado: false, descricao: "Laboratórios 2 vezes mais eficientes!", spriteX: 6, spriteY: 8},
     // Torre
     {nome: "Feitiço Duplo", preço: 51_000_000_000, efeito:'duplicarTorre', id: 'torre1', comprado: false, descricao: "Torres 2 vezes mais eficientes!", spriteX: 0, spriteY: 9},
     {nome: "Varinha Roladora de Massa", preço: 255_000_000_000, efeito:'duplicarTorre', id: 'torre2', comprado: false, descricao: "Torres 2 vezes mais eficientes!", spriteX: 1, spriteY: 9},
     {nome: "Grimório Arcano", preço: 2_550_000_000_000, efeito:'duplicarTorre', id: 'torre3', comprado: false, descricao: "Torres 2 vezes mais eficientes!", spriteX: 2, spriteY: 9},
     {nome: "Feitiços de Letras Gregas", preço: 255_000_000_000_000, efeito:'duplicarTorre', id: 'torre4', comprado: false, descricao: "Torres 2 vezes mais eficientes!", spriteX: 3, spriteY: 9},
     {nome: "Convergência Arcana", preço: 25_500_000_000_000_000, efeito:'duplicarTorre', id: 'torre5', comprado: false, descricao: "Torres 2 vezes mais eficientes!", spriteX: 4, spriteY: 9},
-    {nome: "Segundo Sol", preço: 2_550_000_000_000_000_000, efeito:'duplicarTorre', id: 'torre6', comprado: false, descricao: "Torres 2 vezes mais eficientes!", spriteX: 5, spriteY: 9},
+    {nome: "Segundo Sol", preço: 2_550_000_000_000_000_000, efeito:'duplicarTorre', id: 'torre6', comprado: false, descricao: "As above, so below. Torres 2 vezes mais eficientes!", spriteX: 5, spriteY: 9},
+    {nome: "Magia de Sangue", preço: 2_550_000_000_000_000_000_000, efeito:'duplicarTorre', id: 'torre7', comprado: false, descricao: "Dá pra fazer cookies com isso? Torres 2 vezes mais eficientes!", spriteX: 6, spriteY: 9},
 
     // Cassino da Sorte
     {nome: "Cassino VIP", preço: 750_000_000_000, efeito:'duplicarCassino', id: 'cassino1', comprado: false, descricao: "Cassinos da Sorte 2 vezes mais eficientes!", spriteX: 0, spriteY: 10},
@@ -121,19 +130,22 @@ export const DEFAULT_MELHORIAS = [
     {nome: "Caça-Cookies", preço: 3_700_000_000_000_000, efeito:'duplicarCassino', id: 'cassino4', comprado: false, descricao: "Cassinos da Sorte 2 vezes mais eficientes!", spriteX: 3, spriteY: 10},
     {nome: "Bets de Cookie", preço: 370_000_000_000_000_000, efeito:'duplicarCassino', id: 'cassino5', comprado: false, descricao: "Cassinos da Sorte 2 vezes mais eficientes!", spriteX: 4, spriteY: 10},
     {nome: "Jackpot Cósmico", preço: 37_000_000_000_000_000_000, efeito:'duplicarCassino', id: 'cassino6', comprado: false, descricao: "Cassinos da Sorte 2 vezes mais eficientes!", spriteX: 5, spriteY: 10},
-
+    {nome: "Gerador de Improbabilidade Infinita", preço: 37_000_000_000_000_000_000_000, efeito:'duplicarCassino', id: 'cassino7', comprado: false, descricao: "Um ótimo jeito de viajar pelo espaço! Cassinos da Sorte 2 vezes mais eficientes!", spriteX: 6, spriteY: 10},
     // Portal
     {nome: "Portal do Nether", preço: 10_000_000_000_000, efeito:'duplicarPortal', id: 'portal1', comprado: false, descricao: "Portais 2 vezes mais eficientes!", spriteX: 0, spriteY: 11},
     {nome: "Dimensão de Cookies", preço: 50_000_000_000_000, efeito:'duplicarPortal', id: 'portal2', comprado: false, descricao: "Portais 2 vezes mais eficientes!", spriteX: 1, spriteY: 11},
     {nome: "Eco do Multiverso", preço: 500_000_000_000_000, efeito:'duplicarPortal', id: 'portal3', comprado: false, descricao: "Portais 2 vezes mais eficientes!", spriteX: 2, spriteY: 11},
-    {nome: "Portal do Fim", preço: 50_000_000_000_000_000, efeito:'duplicarPortal', id: 'portal4', comprado: false, descricao: "Portais 2 vezes mais eficientes!", spriteX: 3, spriteY: 11},
+    {nome: "Portal do Fim", preço: 50_000_000_000_000_000, efeito:'duplicarPortal', id: 'portal4', comprado: false, descricao: "Se prepare para o Ender Dragon! Portais 2 vezes mais eficientes!", spriteX: 3, spriteY: 11},
     {nome: "Novas Dimensões", preço: 5_000_000_000_000_000_000, efeito:'duplicarPortal', id: 'portal5', comprado: false, descricao: "Portais 2 vezes mais eficientes!", spriteX: 4, spriteY: 11},
     {nome: "Convergência entre os Mundos", preço: 500_000_000_000_000_000_000, efeito:'duplicarPortal', id: 'portal6', comprado: false, descricao: "Portais 2 vezes mais eficientes!", spriteX: 5, spriteY: 11},
+    {nome: "Incursão", preço: 500_000_000_000_000_000_000_000, efeito:'duplicarPortal', id: 'portal7', comprado: false, descricao: "Os universos colidem! Portais 2 vezes mais eficientes!", spriteX: 6, spriteY: 11},
 
     // Café Salgado
     {nome: "Café", preço: 9_000_000, efeito:'cafe', id: 'cafe1', comprado: false, descricao: "Suas conquistas te dão café! Os trabalhadores em Karaj bebem o café, aumentando o CPS total!", spriteX: 0, spriteY: 13},
     {nome: "Café Salgado", preço: 9_000_000_000, efeito:'cafe', id: 'cafe2', comprado: false, descricao: "O sal aumenta muito a efetividade do café, aumentando o CPS total!", spriteX: 1, spriteY: 13},
-    {nome: "Sal Mascavo", preço: 90_000_000_000_000, efeito:'cafe', id: 'cafe3', comprado: false, descricao: "Sal Aprimorado! Aumenta a efetividade do café!", spriteX: 2, spriteY: 13},
+    {nome: "Sal Mascavo", preço: 90_000_000_000_000, efeito:'cafe', id: 'cafe3', comprado: false, descricao: "'Sal'dável! Aumenta a efetividade do café!", spriteX: 2, spriteY: 13},
+    {nome: "Sal Escuro", preço: 90_000_000_000_000_000, efeito:'cafe', id: 'cafe4', comprado: false, descricao: "Sal de Obsidiana Vulcânica. Aumenta a efetividade do café!", spriteX: 3, spriteY: 13},
+    {nome: "Sal Radioativo", preço: 900_000_000_000_000_000_000, efeito:'cafe', id: 'cafe5', comprado: false, descricao: "Pra dar aquele gostinho de Urânio no café. Aumenta a efetividade do café!", spriteX: 4, spriteY: 13},
 
     // Cookies Normais
     {nome: "Cookie Sem Recheio", preço: 1_111_111, efeito:'1porcento', id: 'cookie1', comprado: false, descricao: "Todos começam em algum lugar... +1% de CPS", spriteX: 0, spriteY: 14},
@@ -271,6 +283,7 @@ export const DEFAULT_CONQUISTAS = [
     {nome: "Punho de Ferro", tipo: 'valorClick', quantidade: 1_000_000, id: 'click3', obtido: false, descricao: "Faça 1 milhão de cookies em um único clique", spriteX: 2, spriteY: 1},
     {nome: "Clique Atômico", tipo: 'valorClick', quantidade: 1_000_000_000, id: 'click4', obtido: false, descricao: "Faça 1 bilhão de cookies em um único clique", spriteX: 3, spriteY: 1},
     {nome: "Dedo de Deus", tipo: 'valorClick', quantidade: 1_000_000_000_000, id: 'click5', obtido: false, descricao: "Faça 1 trilhão de cookies em um único clique", spriteX: 4, spriteY: 1},
+    {nome: "Clique Planetário", tipo: 'valorClick', quantidade: 1_000_000_000_000_000, id: 'click6', obtido: false, descricao: "Faça 1 quadrilhão de cookies em um único clique", spriteX: 5, spriteY: 1},
 
     // número de cookies obtidos no total
     // Vovó
@@ -795,48 +808,57 @@ export function filtrarUpgradesDisponiveis(melhorias, construcoes, cookiesTotais
       if (m.id === "vovo4" && ContagemVovo < 50) return false;
       if (m.id === "vovo5" && ContagemVovo < 100) return false;
       if (m.id === "vovo6" && ContagemVovo < 150) return false;
+      if (m.id === "vovo7" && ContagemVovo < 200) return false;
       if (m.id === "fazenda1" && ContagemFazenda < 1) return false;
       if (m.id === "fazenda2" && ContagemFazenda < 10) return false;
       if (m.id === "fazenda3" && ContagemFazenda < 25) return false;
       if (m.id === "fazenda4" && ContagemFazenda < 50) return false;
       if (m.id === "fazenda5" && ContagemFazenda < 100) return false;
       if (m.id === "fazenda6" && ContagemFazenda < 150) return false;
+      if (m.id === "fazenda7" && ContagemFazenda < 200) return false;
       if (m.id === "mina1" && ContagemMinas < 1) return false;
       if (m.id === "mina2" && ContagemMinas < 10) return false;
       if (m.id === "mina3" && ContagemMinas < 25) return false;
       if (m.id === "mina4" && ContagemMinas < 50) return false;
       if (m.id === "mina5" && ContagemMinas < 100) return false;
       if (m.id === "mina6" && ContagemMinas < 150) return false;
+      if (m.id === "mina7" && ContagemMinas < 200) return false;
       if (m.id === "fabrica1" && ContagemFabrica < 1) return false;
       if (m.id === "fabrica2" && ContagemFabrica < 10) return false;
       if (m.id === "fabrica3" && ContagemFabrica < 25) return false;
       if (m.id === "fabrica4" && ContagemFabrica < 50) return false;
       if (m.id === "fabrica5" && ContagemFabrica < 100) return false;
       if (m.id === "fabrica6" && ContagemFabrica < 150) return false;
+      if (m.id === "fabrica7" && ContagemFabrica < 200) return false;
       if (m.id === "PC1" && ContagemComputador < 1) return false;
       if (m.id === "PC2" && ContagemComputador < 10) return false;
       if (m.id === "PC3" && ContagemComputador < 25) return false;
       if (m.id === "PC4" && ContagemComputador < 50) return false;
       if (m.id === "PC5" && ContagemComputador < 100) return false;
       if (m.id === "PC6" && ContagemComputador < 150) return false;
+      if (m.id === "PC7" && ContagemComputador < 200) return false;
       if (m.id === "banco1" && ContagemBanco < 1) return false;
       if (m.id === "banco2" && ContagemBanco < 10) return false;
       if (m.id === "banco3" && ContagemBanco < 25) return false;
       if (m.id === "banco4" && ContagemBanco < 50) return false;
       if (m.id === "banco5" && ContagemBanco < 100) return false;
       if (m.id === "banco6" && ContagemBanco < 150) return false;
+      if (m.id === "banco7" && ContagemBanco < 200) return false;
+
       if (m.id === "karaj1" && ContagemTemplo < 1) return false;
       if (m.id === "karaj2" && ContagemTemplo < 10) return false;
       if (m.id === "karaj3" && ContagemTemplo < 25) return false;
       if (m.id === "karaj4" && ContagemTemplo < 50) return false;
       if (m.id === "karaj5" && ContagemTemplo < 100) return false;
       if (m.id === "karaj6" && ContagemTemplo < 150) return false;
+      if (m.id === "karaj7" && ContagemTemplo < 200) return false;
       if (m.id === "lab1" && ContagemLab < 1) return false;
       if (m.id === "lab2" && ContagemLab < 10) return false;
       if (m.id === "lab3" && ContagemLab < 25) return false;
       if (m.id === "lab4" && ContagemLab < 50) return false;
       if (m.id === "lab5" && ContagemLab < 100) return false;
       if (m.id === "lab6" && ContagemLab < 150) return false;
+      if (m.id === "lab7" && ContagemLab < 200) return false;
 
       if (m.id === "torre1" && ContagemTorre < 1) return false;
       if (m.id === "torre2" && ContagemTorre < 10) return false;
@@ -844,6 +866,7 @@ export function filtrarUpgradesDisponiveis(melhorias, construcoes, cookiesTotais
       if (m.id === "torre4" && ContagemTorre < 50) return false;
       if (m.id === "torre5" && ContagemTorre < 100) return false;
       if (m.id === "torre6" && ContagemTorre < 150) return false;
+      if (m.id === "torre7" && ContagemTorre < 200) return false;
 
       if (m.id === "cassino1" && ContagemCassino < 1) return false;
       if (m.id === "cassino2" && ContagemCassino < 10) return false;
@@ -851,6 +874,7 @@ export function filtrarUpgradesDisponiveis(melhorias, construcoes, cookiesTotais
       if (m.id === "cassino4" && ContagemCassino < 50) return false;
       if (m.id === "cassino5" && ContagemCassino < 100) return false;
       if (m.id === "cassino6" && ContagemCassino < 150) return false;
+      if (m.id === "cassino7" && ContagemCassino < 200) return false;
 
       if (m.id === "portal1" && ContagemPortal < 1) return false;
       if (m.id === "portal2" && ContagemPortal < 10) return false;
@@ -858,6 +882,7 @@ export function filtrarUpgradesDisponiveis(melhorias, construcoes, cookiesTotais
       if (m.id === "portal4" && ContagemPortal < 50) return false;
       if (m.id === "portal5" && ContagemPortal < 100) return false;
       if (m.id === "portal6" && ContagemPortal < 150) return false;
+      if (m.id === "portal7" && ContagemPortal < 200) return false;
 
       if (m.id === "cookie1" && cookiesTotaisAscensao < 50_000) return false;
       if (m.id === "cookie2" && cookiesTotaisAscensao < 250_000) return false;
@@ -882,6 +907,7 @@ export function filtrarUpgradesDisponiveis(melhorias, construcoes, cookiesTotais
       if (m.id === "cafe2" && conquistasObtidas < 25) return false;
       if (m.id === "cafe3" && conquistasObtidas < 50) return false;
       if (m.id === "cafe4" && conquistasObtidas < 75) return false;
+      if (m.id === "cafe5" && conquistasObtidas < 100) return false;
 
       const CaixaVovoAtivo = ascensao.distritovovo.upgrades.some(u => u.id === "vovoascensao1" && u.comprado);
       const CaixaFabricaAtivo = ascensao.distritofabrica.upgrades.some(u => u.id === "fabricaascensao1" && u.comprado);
@@ -898,6 +924,18 @@ export function filtrarUpgradesDisponiveis(melhorias, construcoes, cookiesTotais
 
 
 export const DEFAULT_VERSOES = [
+
+  {
+    versao: "10.1",
+    data: "25/12/2026",
+    titulo: "Feliz Natal!",
+    mudancas: [
+      "Novo modo mobile, ativa quando você coloca o jogo na vertical",
+      "O jogo agora funciona no touchscreen",
+      "Novo nível de melhorias para todas as construções",
+      "Feliz Natal!"
+    ]
+  },
 
 {
     versao: "10.0",

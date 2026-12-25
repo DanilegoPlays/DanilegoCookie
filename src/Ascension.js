@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import explosao from "./arte/Boom.mp4";
-import { DEFAULT_CONSTRUCOES, DEFAULT_MELHORIAS, DEFAULT_COOKIE_COIN } from './defaults';
 
 export function ExplosaoVideo({ onFinish }) {
   const videoRef = useRef(null);
@@ -10,21 +9,23 @@ export function ExplosaoVideo({ onFinish }) {
   useEffect(() => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas?.getContext?.("2d");
+    if (!ctx) return;
 
     let animationId;
 
     function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      canvas.width = Math.max(1, window.innerWidth);
+      canvas.height = Math.max(1, window.innerHeight);
     }
 
     resize();
     window.addEventListener("resize", resize);
 
-    video.play();
+    video.play()?.catch?.(() => {});
 
     function draw() {
+      if (canvas.width <= 0 || canvas.height <= 0) return;
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
       const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -46,7 +47,7 @@ export function ExplosaoVideo({ onFinish }) {
 
     draw();
 
-    // ⏳ Trigger fade 2 seconds before end
+    // Trigger fade 2 seconds before end
     video.ontimeupdate = () => {
       if (
         video.duration &&
@@ -92,14 +93,23 @@ export function ExplosaoVideo({ onFinish }) {
 // Quantos cookies são necessários para o primeiro nível de prestígio.
 export const PRIMEIRO_PRESTIGIO = 1_000_000_000;
 
-// Dimensões do mapa da cidade (deve bater com .tela-karaj no index.css:
-// width/height/background-size). A largura/altura da "visão" (viewport)
-// NÃO é mais fixa aqui — .karaj-viewport é responsivo (varia de tela pra
-// tela, e é 100vw/100vh no modo ascensão), então o limite do arraste é
-// calculado ao vivo em criarOnMouseMove, a partir do tamanho real do
-// elemento no momento do drag.
+// Dimensões do mapa da cidade (deve bater com .tela-karaj no index.css).
 export const LARGURA_CIDADE = 2000;
 export const ALTURA_CIDADE = 1200;
+
+// Extrai coordenadas de mouse ou toque na tela
+export function extrairPontoEvento(e) {
+  if (e?.touches && e.touches.length > 0) {
+    return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }
+  if (e?.changedTouches && e.changedTouches.length > 0) {
+    return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+  }
+  if (typeof e?.clientX === "number" && typeof e?.clientY === "number") {
+    return { x: e.clientX, y: e.clientY };
+  }
+  return null;
+}
 
 // Fórmula do prestígio: raiz quadrada de (cookies / bilhão), arredondada pra baixo.
 export function calcularPrestigio(cookiesTotais) {
@@ -144,21 +154,26 @@ export function criarAbrirDistrito(setAscensao) {
   };
 }
 
-// Coloca o distrito no mapa onde o jogador clicou (ou move um existente).
+// Coloca o distrito no mapa onde o jogador clicou/tocou (ou move um existente).
 export function criarColocarDistrito({
   modoConstrucao,
   setModoConstrucao,
   setAscensao,
   ascensao,
   mostrarAviso,
+  dragMovedRef,
 }) {
   return function ColocarDistrito(e, karajMapaElement) {
     if (!modoConstrucao.ativo || !modoConstrucao.distrito) return;
+    if (dragMovedRef?.current) return;
 
-    // Coordenadas do click relativas ao karaj-mapa
+    const ponto = extrairPontoEvento(e);
+    if (!ponto) return;
+
+    // Coordenadas do click/toque relativas ao karaj-mapa
     const rect = karajMapaElement.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const clickY = e.clientY - rect.top;
+    const clickX = ponto.x - rect.left;
+    const clickY = ponto.y - rect.top;
 
     // Converte para porcentagem do mapa (0-100%)
     const mapX = (clickX / rect.width) * 100;
@@ -216,49 +231,59 @@ export function criarComprarUpgradeAscensao(setAscensao) {
 }
 
 // ---------------------------------------------------------------------------
-// Factories para drag (arrastar a cidade com o mouse)
+// Factories para drag (arrastar a cidade com o mouse OU toque na tela mobile)
 // ---------------------------------------------------------------------------
 
-export function criarOnMouseDown({ setDragging, startRef }) {
+export function criarOnMouseDown({ setDragging, startRef, dragMovedRef }) {
   return function onMouseDown(e) {
+    const ponto = extrairPontoEvento(e);
+    if (!ponto) return;
+    if (dragMovedRef) dragMovedRef.current = false;
     setDragging(true);
     startRef.current = {
-      x: e.clientX,
-      y: e.clientY
+      x: ponto.x,
+      y: ponto.y
     };
   };
 }
 
-export function criarOnMouseMove({ dragging, startRef, posRef, setPos }) {
+export function criarOnMouseMove({ dragging, startRef, posRef, setPos, lastPosRef, dragMovedRef }) {
   return function onMouseMove(e) {
     if (!dragging) return;
+    const ponto = extrairPontoEvento(e);
+    if (!ponto) return;
 
-    // Tamanho real do .karaj-viewport agora (responsivo — varia de tela
-    // pra tela, e é 100vw/100vh no modo ascensão), não um valor fixo.
     const rect = e.currentTarget.getBoundingClientRect();
 
-    const MIN_X = rect.width - LARGURA_CIDADE;
+    const MIN_X = Math.min(0, rect.width - LARGURA_CIDADE);
     const MAX_X = 0;
 
-    const MIN_Y = rect.height - ALTURA_CIDADE;
+    const MIN_Y = Math.min(0, rect.height - ALTURA_CIDADE);
     const MAX_Y = 0;
 
-    const dx = e.clientX - startRef.current.x;
-    const dy = e.clientY - startRef.current.y;
+    const dx = ponto.x - startRef.current.x;
+    const dy = ponto.y - startRef.current.y;
 
-    const newX = posRef.current.x + dx;
-    const newY = posRef.current.y + dy;
+    if (dragMovedRef && Math.hypot(dx, dy) > 6) {
+      dragMovedRef.current = true;
+    }
 
-    setPos({
-      x: clamp(newX, MIN_X, MAX_X),
-      y: clamp(newY, MIN_Y, MAX_Y)
-    });
+    const clamped = {
+      x: clamp(posRef.current.x + dx, MIN_X, MAX_X),
+      y: clamp(posRef.current.y + dy, MIN_Y, MAX_Y)
+    };
+
+    if (lastPosRef) {
+      lastPosRef.current = clamped;
+    }
+
+    setPos(clamped);
   };
 }
 
-export function criarOnMouseUp({ setDragging, posRef, pos }) {
+export function criarOnMouseUp({ setDragging, posRef, pos, lastPosRef }) {
   return function onMouseUp() {
     setDragging(false);
-    posRef.current = pos;
+    posRef.current = lastPosRef?.current ?? pos;
   };
 }

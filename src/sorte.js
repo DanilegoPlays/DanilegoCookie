@@ -1,21 +1,20 @@
 // Módulo das funções de sorte / cookies dourados.
-//
-// As funções aqui são em sua maioria "factories": elas recebem os setters e
-// valores do estado do App como parâmetros, e retornam uma função pronta para
-// ser chamada. Isso permite extrair a lógica do App sem mover o estado.
 
 import { DEFAULT_DOURADO, CONFIG_DOURADO } from './defaults';
 
-// Faz o cookie dourado nascer em uma posição aleatória da tela.
-// Função pura em termos de estado: só usa setCookieDourado.
+// Faz o cookie dourado nascer em uma posição aleatória sempre dentro da tela.
 export function SpawnCookieDourado(setCookieDourado) {
-  const padding = 80; // evita spawn nos cantos
+  const cookieSize = Math.min(100, Math.max(52, Math.floor(Math.min(window.innerWidth, window.innerHeight) * 0.16)));
+  const margin = 16;
 
-  const width = window.innerWidth;
-  const height = window.innerHeight;
+  const width = Math.max(cookieSize + margin * 2, window.innerWidth);
+  const height = Math.max(cookieSize + margin * 2, window.innerHeight);
 
-  const x = Math.random() * (width - padding * 2) + padding;
-  const y = Math.random() * (height - padding * 2) + padding;
+  const maxX = Math.max(margin, width - cookieSize - margin);
+  const maxY = Math.max(margin, height - cookieSize - margin);
+
+  const x = Math.random() * (maxX - margin) + margin;
+  const y = Math.random() * (maxY - margin) + margin;
 
   const tempodetela = 15000; // fica por 15 segundos
 
@@ -67,7 +66,6 @@ export function CPSBuffado(baseCPS, buff) {
 }
 
 // Factory: cria a função que lida com o clique no cookie dourado.
-// Recebe tudo que precisa do App (setters, refs, helpers) e devolve a função.
 export function criarEfeitoCookieDourado({
   douradoSomRef,
   setDouradosTotais,

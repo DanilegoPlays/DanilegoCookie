@@ -1,232 +1,385 @@
+:root {
+  --sprite-size: 64px;
+  --large-flask-size: clamp(72px, 11vmin, 128px);
+  --mobile-menu-h: 74px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #00f0f0;
+  color: #000000;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root, .App {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  overflow: hidden;
+  position: relative;
+}
+
+button {
+  touch-action: manipulation;
+}
+
 .jogo {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   margin: 0 auto;
-  gap: 10px;
+  padding: clamp(4px, 0.8vmin, 10px);
+  gap: clamp(4px, 0.8vw, 10px);
+  overflow: hidden;
   user-select: none;
-
 }
 
 .lado-esquerdo {
-  display:flex;
+  display: flex;
   flex-direction: column;
   text-align: center;
-  /* Cresce pra preencher o espaço livre da linha, até o teto de 500px
-     (mesmo tamanho que era fixo antes) — mesma lógica do .karaj-viewport. */
   flex: 1 1 0;
-  min-width: 320px;
+  min-width: 0;
   max-width: 500px;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  gap: clamp(6px, 1vh, 10px);
 }
 
-/* Caixa com os botões Opções e Conquistas na coluna esquerda,
-   entre o display de buffs e o minigame Cookie Coin. */
+/* Caixa com os botões de menu */
 .seção-menus {
   display: flex;
-  gap: 10px;
-  margin-top: 10px;
+  flex-wrap: wrap;
+  gap: clamp(4px, 0.7vw, 10px);
+  margin-top: 0;
   justify-content: center;
+  align-items: center;
   background-color: #fffae0;
-  padding: 20px;
-  border-radius: 20px;
-  border: 4px solid #000;
+  padding: clamp(8px, 1.4vmin, 18px);
+  border-radius: clamp(12px, 1.8vmin, 20px);
+  border: clamp(2px, 0.4vmin, 4px) solid #000;
   box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+/* No modo vertical minigames, construções e o cookie viram menus */
+.seção-menus.seção-menus-mobile {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  margin: 0;
+  z-index: 1500;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 0 0 14px 14px;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: 3px solid #000;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+}
+
+@media (min-width: 560px) {
+  .seção-menus.seção-menus-mobile {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.seção-menus.seção-menus-mobile .portao-karaj {
+  width: 100%;
+  margin-top: 0;
+  padding: 6px 4px;
+  font-size: 14px;
+  border-width: 2px;
+  border-radius: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.portao-karaj.ativo {
+  background: radial-gradient(circle, #ffe082, #d4a017);
+  border-color: #ff9800;
+  box-shadow: 0 0 8px rgba(255, 193, 7, 0.85);
 }
 
 .seção-minigames {
   background-color: #fffae0;
-  padding: 20px;
-  border-radius: 20px;
-  border: 4px solid #000;
+  padding: clamp(10px, 1.5vmin, 20px);
+  border-radius: clamp(12px, 1.8vmin, 20px);
+  border: clamp(2px, 0.4vmin, 4px) solid #000;
   box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
-  max-height: 750px; 
-  overflow-x: visible; 
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #f06d06 #fff;
+}
+
+.seção-minigames h3 {
+  margin-top: 0;
+  margin-bottom: clamp(8px, 1.2vh, 14px);
+  font-size: clamp(15px, 1.8vmin, 20px);
 }
 
 .seção-cookie-coin {
   background: linear-gradient(180deg, #0b0f0c, #052705);
   border: 2px solid #2aff6d;
   border-radius: 6px;
-
-  padding: 14px 16px;
-
+  padding: clamp(10px, 1.4vmin, 14px) clamp(10px, 1.5vmin, 16px);
   color: #2aff6d;
   font-family: "Courier New", Courier, monospace;
   font-size: 16px;
-
   box-shadow:
     0 0 12px rgba(42, 255, 109, 0.25),
     inset 0 0 10px rgba(42, 255, 109, 0.08);
-
   position: relative;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.seção-cookie-coin h2 {
+  font-size: clamp(15px, 2vmin, 22px);
+  margin: 0 0 8px 0;
 }
 
 .placas {
   background: linear-gradient(180deg, #0b0f0c, #052705);
   border: 2px solid #2aff6d;
   border-radius: 6px;
-
-  padding: 14px 16px;
-
+  padding: clamp(8px, 1.2vmin, 14px) clamp(8px, 1.4vmin, 16px);
   color: #2aff6d;
   font-family: "Courier New", Courier, monospace;
-  font-size: 16px;
-
+  font-size: clamp(12px, 1.5vmin, 16px);
   box-shadow:
     0 0 12px rgba(42, 255, 109, 0.25),
     inset 0 0 10px rgba(42, 255, 109, 0.08);
-
   position: relative;
+  flex-wrap: wrap;
 }
 
 .seção-laboratório {
-  /* Fundo escuro com tom chumbo, lembrando painéis de aço escovado */
   background: linear-gradient(180deg, #1e293b, #0f172a);
-  
-  /* Borda verde químico/esmeralda */
-  border: 2px solid #10b981; 
+  border: 2px solid #10b981;
   border-radius: 16px;
-
-  padding: 16px 20px;
-
-  /* Texto claro (off-white) para contraste impecável */
-  color: #f1f5f9; 
+  padding: clamp(10px, 1.5vmin, 16px) clamp(10px, 1.8vmin, 20px);
+  color: #f1f5f9;
   font-family: "Courier New", Courier, monospace;
-  font-size: 16px;
-
-  /* Brilho externo e interno verde radiante (efeito de tubo de ensaio brilhante) */
+  font-size: clamp(12px, 1.5vmin, 16px);
   box-shadow:
     0 4px 15px rgba(16, 185, 129, 0.4),
     inset 0 0 15px rgba(16, 185, 129, 0.15);
-
   position: relative;
+  margin-top: 12px;
+  max-width: 100%;
 }
 
-/* Sugestão para o título dentro da seção */
+.seção-laboratório h2 {
+  font-size: 22px;
+  margin: 0 0 12px 0;
+}
+
 .seção-laboratório h3 {
-  color: #34d399; /* Verde neon mais claro */
+  color: #34d399;
   text-transform: uppercase;
   letter-spacing: 1px;
   text-shadow: 0 0 5px rgba(52, 211, 153, 0.4);
   margin-top: 0;
 }
 
-
 .lado-meio {
-  display:flex;
+  display: flex;
   flex-direction: column;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  gap: clamp(4px, 0.8vh, 10px);
 }
+
 .seção-numero {
   background: rgba(0, 0, 0, 0.1);
-  padding: 10px;
+  padding: clamp(6px, 1vmin, 10px) clamp(10px, 1.5vmin, 16px);
   border-radius: 10px;
   position: relative;
   text-align: center;
   width: fit-content;
+  max-width: 100%;
   margin: 0 auto;
 }
+
+.numero-cookies {
+  font-size: 40px;
+  margin: clamp(3px, 0.7vh, 12px) 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.numero-cps {
+  font-size: 20px;
+  margin: clamp(2px, 0.5vh, 8px) 0;
+}
+
 .seção-cookie {
   position: relative;
   text-align: center;
-  max-width: 800px;
+  width: 100%;
+  max-width: 1000px;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
+
 /* Coleção de Construções */
 .seção-coleção {
   background: rgba(0, 0, 0, 0.1);
-  padding: 10px;
+  padding: clamp(6px, 1vmin, 10px);
   border-radius: 10px;
-
-  min-width: 450px;
+  width: 100%;
+  min-width: 0;
   max-width: 800px;
-  max-height: 300px;
-  overflow-x: hidden; 
+  flex: 100 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
 }
+
 .colecao-grupo {
-  margin-bottom: 30px;
+  margin-bottom: clamp(12px, 24px, 24px);
 }
+
 .colecao-icones {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
+
 .icone-pequeno {
-  width: 64px;
-  height: 64px;
+  width: clamp(34px, 64px, 64px);
+  height: clamp(34px, 64px, 64px);
   object-fit: contain;
-  background:transparent;
+  background: transparent;
 }
+
 .icone-wrapper {
   position: relative;
   display: inline-block;
 }
+
 .info {
   position: absolute;
   bottom: 110%;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(0, 0, 0, 0.88);
   color: #fff;
   padding: 6px 8px;
   border-radius: 6px;
-  font-size: 12px;
-  width: 240px;
+  font-size: clamp(10px, 12px, 12px);
+  width: min(240px, 80vw);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
   z-index: 100;
-  box-shadow: 0 0 10px rgba(0,0,0,0.6);
-  border: 1px solid rgba(255,255,255,0.2);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   font-family: monospace;
-  
-  pointer-events: none;
 }
+
 .icone-wrapper:hover .info {
   opacity: 1;
 }
 
-
 .lado-direito {
-  display:flex;
+  display: flex;
   flex-direction: column;
   flex: 1 1 0;
   max-width: 480px;
-  min-width: 200px;
+  min-width: 0;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  gap: clamp(6px, 10px, 10px);
 }
 
 .seção-upgrades {
   text-align: left;
   background-color: #fffae0;
-  padding: 20px;
-  border-radius: 20px;
-  border: 4px solid #000;
+  padding: clamp(8px, 1.4vmin, 16px);
+  border-radius: clamp(12px, 1.8vmin, 20px);
+  border: clamp(2px, 0.4vmin, 4px) solid #000;
   box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
-  max-height: 150px;
-  overflow: hidden;
+  flex: 0 0 auto;
+  min-height: clamp(54px, 92px, 92px);
+  max-height: 26%;
+  overflow-x: hidden;
+  overflow-y: auto;
   scrollbar-width: thin;
+  scrollbar-color: #f06d06 #fff;
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(4px, 0.6vmin, 8px);
+  align-content: flex-start;
 }
-.seção-upgrades:hover {
-  max-height: fit-content;
-  overflow: visible;
+
+.seção-upgrades::-webkit-scrollbar {
+  width: 8px;
 }
+
+.seção-upgrades::-webkit-scrollbar-thumb {
+  background-color: #f06d06;
+  border-radius: 8px;
+}
+
+.seção-upgrades::-webkit-scrollbar-track {
+  background-color: #fff;
+  border-radius: 8px;
+}
+
 .upgrade-wrapper {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
 }
+
 .upgrade-wrapper:hover .info {
   opacity: 1;
 }
 
-/* Botão de melhoria agora só mostra o ícone (64x64, igual o sprite das
-   conquistas) — nome/descrição/preço só aparecem no tooltip (.info-melhoria). */
+/* Botão de melhoria */
 .melhorias {
-  width: 64px;
-  height: 64px;
+  width: var(--sprite-size);
+  height: var(--sprite-size);
   padding: 0;
   border: 2px solid rgba(255, 215, 120, 0.4);
   border-radius: 8px;
@@ -235,14 +388,23 @@
   align-items: center;
   justify-content: center;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+  overflow: hidden;
 }
+
 .melhorias:hover:not(:disabled) {
   transform: scale(1.08);
   box-shadow: 0 0 10px rgba(255, 215, 120, 0.6);
 }
 
-/* Tooltip das melhorias abre à ESQUERDA do ícone (em vez de centralizado
-   em cima, que é o padrão de .info). */
+.sprite-box {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
 .info-melhoria {
   left: auto;
   right: 110%;
@@ -251,60 +413,84 @@
   transform: translateY(-50%);
 }
 
-.seção-upgrades::-webkit-scrollbar {
-  width: 80px;
-}
-
 /* Seção das construções */
 .seção-construções {
   text-align: center;
   background-color: #fffae0;
-  padding: 20px;
-  border-radius: 20px;
-  border: 4px solid #000;
+  padding: clamp(10px, 1.5vmin, 20px);
+  border-radius: clamp(12px, 1.8vmin, 20px);
+  border: clamp(2px, 0.4vmin, 4px) solid #000;
   box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
-  max-height: 650px;        /* tamanho da caixa de construções*/
-  overflow-x: visible; /* permite os tooltips "vazarem" da caixa de upgrades */
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  margin-bottom: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #f06d06 #fff;
 }
-.seção-construções {
-  text-align: center;
-  margin-bottom: 20px;
-}
+
 .seção-construções::-webkit-scrollbar {
   width: 8px;
 }
+
 .seção-construções::-webkit-scrollbar-thumb {
   background-color: #f06d06;
   border-radius: 8px;
 }
+
 .seção-construções::-webkit-scrollbar-track {
   background-color: #fff;
   border-radius: 8px;
 }
+
+.controles-multiplicador {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: clamp(8px, 1.4vh, 15px);
+  font-size: clamp(12px, 1.4vmin, 16px);
+}
+
+.construção-wrapper {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.construção-wrapper:hover .info-const {
+  opacity: 1;
+}
+
 .construções {
   background: #f0f000;
-  font-size: 16px;
+  font-size: clamp(13px, 1.4vmin, 16px);
   color: #000;
-  padding: 8px 12px;
+  padding: clamp(6px, 0.8vmin, 8px) clamp(8px, 1vw, 12px);
   border-radius: 10px;
-  border: 3px solid #000;
-  margin: 8px;
+  border: clamp(2px, 0.35vmin, 3px) solid #000;
+  margin: clamp(4px, 0.6vh, 8px) 0;
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: calc(100% - 16px);
-  min-height: 60px;
+  gap: clamp(6px, 0.8vw, 10px);
+  width: 100%;
+  min-height: clamp(46px, 6.2vh, 64px);
 }
+
 .construções-icone {
   flex-shrink: 0;
+  width: 128px;
+  height: 128px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
 .construções-icone img,
 .construções-icone div {
   width: 100%;
@@ -314,61 +500,70 @@
   user-select: none;
   pointer-events: none;
 }
+
 .construções-info {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  margin: 0 10px;
+  margin: 0;
 }
+
 .construções-nome {
   font-weight: bold;
-  font-size: 26px;
-  margin-bottom: 4px;
+  font-size: clamp(14px, 1.5vw, 24px);
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
 }
+
 .construções-preco {
-  font-size: 20px;
+  font-size: clamp(12px, 1.2vw, 18px);
 }
+
 .construções-quantidade {
   flex-shrink: 0;
-  font-size: 32px;
-  min-width: 50px;
+  font-size: clamp(18px, 1.9vw, 30px);
+  min-width: 0;
   text-align: right;
 }
+
 .construções:hover {
   background-color: #f06d06;
-  transform: scale(1.02);
+  transform: scale(1.01);
 }
 
 .info-const {
-  background: rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.92);
   color: #fff;
   padding: 8px 10px;
   border-radius: 6px;
-  font-size: 12px;
-  max-width: 240px;
+  font-size: clamp(11px, 1.3vmin, 12px);
+  max-width: min(240px, calc(100vw - 16px));
   line-height: 1.4;
   pointer-events: none;
-
-  box-shadow: 0 0 10px rgba(0,0,0,0.6);
-  border: 1px solid rgba(255,255,255,0.2);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   font-family: monospace;
 }
 
-.construção-wrapper {
-  position: relative;
-  display: inline-block;
-}
-.construção-wrapper:hover .info-const {
-  opacity: 1;
-}
-
-/* Tooltips do Laboratório de Frascos (mesmo padrão da tooltip das construções) */
+/* Tooltips e Frascos do Laboratório */
 .frasco-wrapper {
   position: relative;
   display: inline-block;
+}
+
+.flask-icon {
+  width: var(--sprite-size);
+  height: var(--sprite-size);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+  user-select: none;
 }
 
 .flask-icon[draggable="true"]:hover {
@@ -378,6 +573,28 @@
 .flask-icon[draggable="true"]:active {
   cursor: grabbing !important;
   opacity: 0.6;
+}
+
+.flask-drag-ghost {
+  position: fixed;
+  width: var(--sprite-size);
+  height: var(--sprite-size);
+  transform: translate(-50%, -50%) scale(1.18);
+  pointer-events: none;
+  z-index: 10002;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+}
+
+.large-flask-sprite {
+  width: var(--large-flask-size);
+  height: var(--large-flask-size);
+  background-repeat: no-repeat;
+  margin: 0 auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .flask-cargas {
@@ -396,19 +613,18 @@
 }
 
 .info-frasco {
-  background: rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.92);
   color: #fff;
   padding: 8px 10px;
   border-radius: 6px;
-  font-size: 12px;
-  max-width: 260px;
+  font-size: clamp(11px, 1.3vmin, 12px);
+  max-width: min(260px, calc(100vw - 16px));
   line-height: 1.5;
   pointer-events: none;
   text-align: left;
-  white-space: pre-line; /* respeita \n como quebra de linha (lista de efeitos) */
-
-  box-shadow: 0 0 10px rgba(0,0,0,0.6);
-  border: 1px solid rgba(255,255,255,0.2);
+  white-space: pre-line;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   font-family: monospace;
 }
 
@@ -417,7 +633,7 @@
 }
 
 .seção-opções {
-  width: 400px;
+  width: min(400px, 100%);
   text-align: center;
   background-color: #fffae0;
   padding: 20px;
@@ -426,112 +642,137 @@
   box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
 }
 
-#cookie
-{
-	background: none;
-	position:relative;
-	left:0px;
-	cursor:pointer;
-  border: none
+#cookie {
+  background: none;
+  position: relative;
+  left: 0;
+  cursor: pointer;
+  border: none;
+  width: clamp(110px, min(26vw, 37vh), 400px);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-user-drag: none;
 }
-#cookie:hover
-{
+
+#cookie:hover {
   transform: scale(1.05);
 }
 
-/* seção minigame */
+/* Seção minigame Karaj */
 .seção-karaj {
-  margin-top: 20px;
-  padding: 16px;
+  margin-top: clamp(10px, 1.8vh, 20px);
+  padding: clamp(10px, 1.5vmin, 16px);
   border-radius: 16px;
   border: 3px solid #000;
   background: linear-gradient(145deg, #2b1e14, #3a281b);
   color: #f5e6c8;
-
-  box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
   text-align: center;
 }
+
 .seção-karaj h2 {
-  margin-bottom: 10px;
-  font-size: 22px;
+  margin: 0 0 10px 0;
+  font-size: clamp(16px, 2vmin, 22px);
 }
+
+.templo-icone img {
+  width: clamp(64px, 10vmin, 128px);
+  height: auto;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+
 .portao-karaj {
-  position:relative;
-  width:fit-content;
-  margin-top: 12px;
-  padding: 10px 14px;
-  font-size: 16px;
+  position: relative;
+  width: fit-content;
+  margin-top: 0;
+  padding: clamp(6px, 0.9vmin, 10px) clamp(8px, 1.1vw, 14px);
+  font-size: clamp(12px, 1.15vw, 16px);
   font-weight: bold;
   border-radius: 12px;
-  border: 3px solid gold;
+  border: clamp(2px, 0.35vmin, 3px) solid gold;
   background: radial-gradient(circle, #c9a14a, #8b6a2b);
   color: #000;
   cursor: pointer;
   transition: all 0.2s ease;
 }
+
+.seção-karaj .portao-karaj {
+  margin-top: 10px;
+}
+
 .portao-karaj:hover {
-  transform: scale(1.05);
+  transform: scale(1.04);
   background: radial-gradient(circle, #ffd56a, #b58b3c);
 }
+
 .prestigio-box {
   background: linear-gradient(180deg, #1a0f0a, #0d0705);
   border: 3px solid #c99b3b;
   border-radius: 12px;
-  padding: 12px;
-  margin-top: 16px;
+  padding: clamp(8px, 1.2vmin, 12px);
+  margin-top: 10px;
   color: #f5e6c8;
   box-shadow: 0 0 12px rgba(201, 155, 59, 0.4);
   position: relative;
+  max-width: 100%;
 }
+
 .prestigio-header {
-  font-size: 18px;
+  font-size: clamp(13px, 1.7vmin, 18px);
   margin-bottom: 6px;
   text-align: center;
 }
+
 .prestigio-bar-outer {
   width: 100%;
-  height: 16px;
+  height: clamp(12px, 1.6vmin, 16px);
   background: #2a1a12;
   border: 2px solid #8b6a2b;
   border-radius: 8px;
   overflow: hidden;
 }
+
 .prestigio-bar-inner {
   height: 100%;
-  background: linear-gradient(90deg,#ffb347,#ffd700);
+  background: linear-gradient(90deg, #ffb347, #ffd700);
   box-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
   transition: width 0.4s ease;
 }
+
 .prestigio-info {
   position: absolute;
-  bottom: -50%;
+  bottom: 105%;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.92);
   color: #f5e6c8;
   padding: 6px 10px;
   border-radius: 6px;
   border: 1px solid #c99b3b;
-
   font-size: 12px;
-  width:400px;
-
+  width: max-content;
+  max-width: min(320px, 85vw);
+  white-space: normal;
   opacity: 0;
   pointer-events: none;
+  z-index: 120;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
+
 .prestigio-box:hover .prestigio-info {
   opacity: 1;
   transform: translateX(-50%) translateY(-4px);
 }
 
-/* Cidade de Karaj (antes da ascensão, quando ascender vai cobrir a tela toda) */
-
+/* Cidade de Karaj */
 .tela-karaj {
-  position: relative;
   display: flex;
   flex-direction: column;
-  height: 100%;
   padding: 20px;
   position: absolute;
   top: 0;
@@ -540,10 +781,8 @@
   user-select: none;
   width: 2000px;
   height: 1200px;
-
   background-image: url("./arte/Mahabre.png");
   background-repeat: no-repeat;
-
   background-size: 2000px 1200px;
   background-position: top left;
 }
@@ -563,21 +802,22 @@
 }
 
 .prestigio-grande {
-  top: 20px;
   position: relative;
-  margin: 20px 0;
-  padding: 20px;
-  background: rgba(0,0,0,0.6);
-  border-radius: 16px;
+  margin: 0;
+  padding: clamp(8px, 1.5vmin, 18px) clamp(12px, 2vmin, 20px);
+  background: rgba(0, 0, 0, 0.68);
+  border-radius: 14px;
   border: 2px solid gold;
-  font-size: 20px;
+  font-size: clamp(12px, 1.8vmin, 20px);
   width: fit-content;
+  max-width: calc(100vw - 24px);
   color: #fff;
 }
+
 .prestigio-grande strong {
   display: block;
-  font-size: 30px;
-  margin-top: 6px;
+  font-size: clamp(16px, 2.6vmin, 30px);
+  margin-top: 2px;
 }
 
 .distrito-botao {
@@ -587,39 +827,48 @@
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+
 .distrito-botao:hover {
   transform: scale(1.05);
   box-shadow: 0 0 12px rgba(246, 211, 101, 0.8);
 }
+
 .distrito-botao img {
-  width: 150px;
-  height: 150px;
+  width: clamp(96px, 14vmin, 150px);
+  height: clamp(96px, 14vmin, 150px);
   pointer-events: none;
 }
+
 .distrito-wrapper {
-  position: absolute; 
+  position: absolute;
 }
-.modo-const:hover .prestigio-info{
-  opacity:1;
+
+.modo-const {
+  max-height: 55%;
+  max-width: calc(100% - 24px);
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.modo-const:hover .prestigio-info {
+  opacity: 1;
 }
 
 .upgrades-distrito {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: clamp(6px, 1vmin, 10px);
   margin-top: 10px;
 }
+
 .upgrade-predio {
-  width: 80px;
-  height: 80px;
+  width: clamp(54px, 7vmin, 80px);
+  height: clamp(54px, 7vmin, 80px);
   position: relative;
-
   background: transparent;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -629,20 +878,17 @@
   box-shadow: 0 0 10px rgba(255, 215, 120, 0.6);
   background: rgba(255, 215, 120, 0.1);
 }
+
 .upgrade-predio:hover .info {
   opacity: 1;
 }
 
 .upgrade-predio img {
-  width: 64px;
-  height: 64px;
+  width: clamp(44px, 5.8vmin, 64px);
+  height: clamp(44px, 5.8vmin, 64px);
   pointer-events: none;
 }
 
-/* Slot de Upgrade Permanente (Distrito das Fazendas). Fica FORA do fluxo
-   do grid (position:absolute) — .upgrade-predio (72x72) é pequeno demais
-   pra conter isso sem esmagar os vizinhos, então ele flutua por baixo do
-   ícone, como um dropdown. */
 .slot-upgrade-permanente {
   position: absolute;
   top: -100%;
@@ -654,8 +900,8 @@
 }
 
 .botao-slot-permanente {
-  width: 64px;
-  height: 64px;
+  width: var(--sprite-size);
+  height: var(--sprite-size);
   padding: 0;
   border-radius: 8px;
   border: 2px solid #c9a44c;
@@ -666,6 +912,7 @@
   align-items: center;
   justify-content: center;
   margin: 0 auto;
+  overflow: hidden;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -692,15 +939,16 @@
   text-align: center;
 }
 
-/* Caixa flutuante com scroll, listando os upgrades da última ascensão */
 .caixa-seletor-permanente {
   position: relative;
   top: 100%;
-  right: 150%;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 50;
-  width: 240px;
+  width: min(240px, 78vw);
   max-height: 220px;
   overflow-y: auto;
+  touch-action: pan-y;
   margin-top: 4px;
   background: #1a1408;
   border: 2px solid #c9a44c;
@@ -764,24 +1012,19 @@
   padding: 8px;
 }
 
-
 .distrito-caixa {
   position: relative;
-  width: 300px;
+  width: min(300px, 85vw);
   height: fit-content;
-  border: 3px solid #c9a44c;
   border-radius: 14px;
   padding: 10px;
-  background: transparent;
+  background: rgba(15, 10, 5, 0.82);
   text-align: center;
-  z-index: 50;
   pointer-events: auto;
   border: 1px solid rgba(255, 215, 120, 0.6);
-
   box-shadow:
     0 0 20px rgba(201, 164, 76, 0.25),
     inset 0 0 12px rgba(255, 215, 120, 0.1);
-
   z-index: 50;
   animation: abrirDistrito 0.3s ease-out;
 }
@@ -792,12 +1035,10 @@
     opacity: 1;
   }
 }
-.ascensao {
 
-  position: relative;
+.ascensao {
   display: flex;
   flex-direction: column;
-  height: 100%;
   padding: 20px;
   position: absolute;
   top: 0;
@@ -806,21 +1047,18 @@
   user-select: none;
   width: 2000px;
   height: 1200px;
-
   background-image: url("./arte/Mahabre.png");
   background-repeat: no-repeat;
-
   background-size: 2000px 1200px;
   background-position: top left;
 }
 
 .botao-ascender {
-  top: 20px;
-  position:relative;
-  width:200px;
-  margin-top: 12px;
-  padding: 10px 14px;
-  font-size: 16px;
+  position: relative;
+  width: clamp(140px, 22vmin, 200px);
+  margin-top: 6px;
+  padding: clamp(6px, 1vmin, 10px) clamp(10px, 1.4vmin, 14px);
+  font-size: clamp(12px, 1.6vmin, 16px);
   font-weight: bold;
   border-radius: 12px;
   border: 3px solid gold;
@@ -830,18 +1068,18 @@
   transition: all 0.2s ease;
 }
 
-
-/* faz precisar arrastar para ver toda karaj*/
+/* Viewport arrastável de Karaj */
 .karaj-viewport {
   position: relative;
-  flex: 1 1 0;
-  min-width: 320px;
+  flex: 1.7 1 0;
+  min-width: 0;
   max-width: 1000px;
-  height: 700px;
-  max-height: 80vh;
+  height: 100%;
+  max-height: 100%;
   overflow: hidden;
   cursor: grab;
   user-select: none;
+  touch-action: none;
   border-radius: 16px;
   border: 3px solid #000;
 }
@@ -849,48 +1087,31 @@
 .karaj-viewport.dragging {
   cursor: grabbing;
 }
+
 .karaj-viewport.fullscreen {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   max-width: none;
   min-width: 0;
   max-height: none;
   border: none;
   border-radius: 0;
-  z-index: 1000;
+  z-index: 2000;
   background: #1a1a1a;
 }
 
-/*
-#cookie2
-{
-  background: url('https://images.unsplash.com/photo-1590400926865-1c70a2586bb5?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NDcxOTMxMTh8&ixlib=rb-4.1.0&q=85') no-repeat center center;
-  background-size: cover;
-  font-size: 40px;
-  color: #ffffff;
-  padding: 20px;
-  border-radius: 20px;
-  border: 5px solid #000000;
-  position: relative;
-  left:0px;
-}
-
-#cookie2:hover {
-  box-shadow: 0 0 20px #f06d06;
-  transform: scale(1.05);
-}
-
-*/
-/* explosão */
+/* Explosão */
 .ascensao-overlay {
   position: fixed;
   inset: 0;
   z-index: 99999;
   background: transparent;
 }
+
 .ascensao-canvas {
   position: fixed;
   inset: 0;
@@ -899,6 +1120,7 @@
   opacity: 1;
   transition: opacity 2s ease-in-out;
 }
+
 .ascensao-canvas.fade-out {
   opacity: 0;
 }
@@ -923,55 +1145,30 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-
   filter:
     brightness(1.2)
     contrast(1.2)
     saturate(1.3)
     hue-rotate(-90deg);
-  
   mix-blend-mode: screen;
-
   animation: fadeOut 0.4s ease forwards;
   animation-delay: 2.4s;
 }
-
-
-
-
 
 .hidden {
   display: none;
 }
 
-.showing {
-  display: block;
-  font-family: Arial, sans-serif;
-  background-color: #f06d06;
-  color: #000000;
-  width: 400px;
-  padding: 20px;
-  border-radius: 20px;
-  border: 3px solid #000000;
-}
-
+.showing,
 .escondido {
   display: block;
   font-family: Arial, sans-serif;
   background-color: #f06d06;
   color: #000000;
-  width: 400px;
+  width: min(400px, 100%);
   padding: 20px;
   border-radius: 20px;
   border: 3px solid #000000;
-}
-
-
-body {
-  font-family: system-ui;
-  background: #00f0f0;
-  color: #000000;
-  text-align: center;
 }
 
 @keyframes bounce {
@@ -986,10 +1183,10 @@ body {
   animation: bounce 0.5s ease;
 }
 
-
 .cookie-dourado {
-  font-size: 48px;
+  font-size: clamp(28px, 6vmin, 48px);
   animation: float 10s ease-in-out infinite;
+  touch-action: manipulation;
 }
 
 .cookie-dourado.saindo {
@@ -1007,18 +1204,19 @@ body {
   100% { transform: scale(1); }
 }
 
-/* Barra de buffs ativos, estilo Cookie Clicker. Fica FORA do fluxo normal
-   (position:absolute), então nunca empurra o cookie — sobra como uma
-   coluna vertical de ícones grudada na lateral esquerda da seção. O efeito
-   completo só aparece no tooltip (hover). */
+/* Barra de buffs ativos */
 .barra-buffs {
   position: absolute;
   top: 50%;
-  left: 10px;
+  left: 6px;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  max-height: 100%;
+  overflow-y: hidden;
+  overflow-x :hidden;
+  z-index: 20;
 }
 
 .buff-icone {
@@ -1036,7 +1234,7 @@ body {
 }
 
 .buff-icone:hover {
-  transform: scale(1.12);
+  transform: scale(1.05);
 }
 
 .buff-icone.debuff {
@@ -1044,52 +1242,49 @@ body {
   border-color: #ff5252;
 }
 
-
-
-/* Tela central compartilhada pelos menus de opções e conquistas.
-   Ocupa o lugar do "lado-meio" quando um desses menus está aberto,
-   no mesmo espírito de quando Karaj abre (o cookie/direita somem). */
+/* Tela central compartilhada pelos menus de opções, conquistas e versões */
 .tela-menu {
-  width: 80vh;
-  min-height: 400px;
-  max-height: 80vh;
+  flex: 1.5 1 0;
+  min-width: 0;
+  width: auto;
+  max-width: 1000px;
+  min-height: 0;
+  max-height: 100%;
   background-color: #fffae0;
-  padding: 30px;
-  border-radius: 20px;
-  border: 4px solid #000;
+  padding: clamp(14px, 30px, 30px);
+  border-radius: clamp(12px, 20px, 20px);
+  border: clamp(2px, 4px, 4px) solid #000;
   box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
   text-align: left;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
 .tela-menu h2 {
   margin-top: 0;
-  margin-bottom: 20px;
+  margin-bottom: clamp(12px, 20px, 20px);
   font-size: 24px;
   text-align: center;
 }
 
-/* Grade de troféus (conquistas). Se ajusta sozinha à largura disponível.
-   Cada caixa é um slot 64x64 que mostra o ícone só quando a conquista
-   foi obtida — caixa preta vazia caso contrário. */
 .conquistas-grade {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 64px);
+  grid-template-columns: repeat(auto-fill, var(--sprite-size));
   gap: 6px;
   justify-content: center;
-  margin-bottom: 20px;
-  max-height: 50vh;
+  margin-bottom: 16px;
   padding: 4px;
 }
 
 .conquista-caixa {
-  width: 64px;
-  height: 64px;
+  width: var(--sprite-size);
+  height: var(--sprite-size);
   background: #1a1a1a;
   border: 2px solid #000;
   border-radius: 6px;
   position: relative;
   cursor: help;
+  overflow: hidden;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -1109,24 +1304,20 @@ body {
 }
 
 .conquista-icone {
-  width: 64px;
-  height: 64px;
+  width: 100%;
+  height: 100%;
   background-repeat: no-repeat;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
-/* Tooltip flutuante das conquistas. Renderizado uma vez só no root do app,
-   posicionado dinamicamente via inline style (position: fixed + coordenadas
-   da viewport). Não está dentro do .tela-menu nem da .conquistas-grade,
-   então nunca é cortado por overflow. */
 .conquista-tooltip-fixo {
-  background: rgba(0, 0, 0, 0.92);
+  background: rgba(0, 0, 0, 0.94);
   color: #fff;
   padding: 8px 10px;
   border-radius: 6px;
   font-size: 12px;
-  width: 200px;
+  width: min(210px, calc(100vw - 16px));
   pointer-events: none;
   z-index: 10000;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
@@ -1141,24 +1332,24 @@ body {
   color: #ffd700;
 }
 
-/* Pilha de botões no menu Opções (Exportar/Importar/Resetar). */
 .menu-botoes {
   display: flex;
   flex-direction: column;
   gap: 12px;
   align-items: center;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
 .menu-botoes button {
-  font-size: 16px;
+  font-size: clamp(14px, 1.6vmin, 16px);
   padding: 10px 20px;
   background-color: #f06d06;
   color: #fff;
   border: 3px solid #000;
   border-radius: 10px;
   cursor: pointer;
-  min-width: 200px;
+  min-width: min(200px, 100%);
+  max-width: 100%;
   transition: transform 0.15s ease;
 }
 
@@ -1166,16 +1357,14 @@ body {
   transform: scale(1.05);
 }
 
-/* Lista de estatísticas no menu Conquistas. */
 .menu-estatisticas {
-  font-size: 18px;
-  line-height: 1.8;
+  font-size: clamp(14px, 1.8vmin, 18px);
+  line-height: 1.7;
   text-align: left;
-  display: inline-block;
-  margin-top: 20px;
+  display: block;
+  margin-top: 12px;
 }
 
-/* Cookie pequeno escondido nas estatísticas — clicar desbloqueia conquista secreta. */
 .tiny-cookie {
   width: 18px;
   height: 18px;
@@ -1191,10 +1380,6 @@ body {
   transform: scale(1.4) rotate(15deg);
 }
 
-/* Ícone de preço em cookies (substitui o texto "Preço: "). Usa 1em pra
-   sempre ficar do mesmo tamanho da fonte ao redor, seja num botão, numa
-   tooltip ou num texto normal. Não é clicável nem tem hover — é só um
-   substituto visual pra palavra "cookies". */
 .preco-cookie-icone {
   width: 1em;
   height: 1em;
@@ -1204,23 +1389,26 @@ body {
   margin: 0 2px;
 }
 
-/* Ícone do Cookie Coin na seção de mineração — não é clicável, só decorativo. */
 .cookie-coin-icon {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   vertical-align: middle;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   margin: 0 4px;
 }
 
-/* Cabeçalho da seção "Sua Produção" — título + botão de minimizar lado a lado. */
 .coleção-header {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
+}
+
+.coleção-header h2 {
+  margin: 0;
+  font-size: clamp(15px, 2vmin, 24px);
 }
 
 .btn-minimizar {
@@ -1228,9 +1416,9 @@ body {
   color: #fff;
   border: 2px solid #000;
   border-radius: 6px;
-  width: 32px;
-  height: 32px;
-  font-size: 16px;
+  width: clamp(26px, 3.4vmin, 32px);
+  height: clamp(26px, 3.4vmin, 32px);
+  font-size: clamp(13px, 1.6vmin, 16px);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1242,8 +1430,6 @@ body {
   transform: scale(1.1);
 }
 
-/* Sistema de avisos persistentes: caixinhas empilhadas embaixo da tela,
-   logo acima dos avisos efêmeros. Clicar na caixa fecha. */
 .avisos-persistentes {
   position: fixed;
   left: 0;
@@ -1254,7 +1440,7 @@ body {
   align-items: center;
   gap: 8px;
   z-index: 9998;
-  pointer-events: none; /* só as caixas recebem clique, não o container */
+  pointer-events: none;
 }
 
 .aviso-persistente {
@@ -1264,10 +1450,10 @@ body {
   border: 2px solid #ffd700;
   border-radius: 8px;
   padding: 10px 36px 10px 16px;
-  font-size: 15px;
+  font-size: clamp(12px, 1.6vmin, 15px);
   font-weight: bold;
   cursor: pointer;
-  max-width: 500px;
+  max-width: min(500px, calc(100vw - 16px));
   position: relative;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
   transition: transform 0.15s ease, background 0.15s ease;
@@ -1285,4 +1471,87 @@ body {
   transform: translateY(-50%);
   font-size: 18px;
   color: #aaa;
+}
+
+/* ======================== MODO VERTICAL/MOBILE ======================== */
+.App.vertical-mode .jogo {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--mobile-menu-h, 74px) + 6px) 6px 6px 6px;
+  gap: 6px;
+}
+
+.App.vertical-mode .lado-esquerdo,
+.App.vertical-mode .lado-meio,
+.App.vertical-mode .lado-direito,
+.App.vertical-mode .tela-menu,
+.App.vertical-mode .karaj-viewport:not(.fullscreen) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+}
+
+.App.vertical-mode #cookie {
+  width: clamp(120px, min(58vw, 35vh), 300px);
+}
+
+.App.vertical-mode .numero-cookies {
+  font-size: clamp(18px, min(6.5vw, 4vh), 30px);
+}
+
+.App.vertical-mode .numero-cps {
+  font-size: clamp(12px, min(3.8vw, 2.2vh), 16px);
+}
+
+.App.vertical-mode .construções-nome {
+  font-size: clamp(15px, 4.5vw, 20px);
+}
+
+.App.vertical-mode .construções-preco {
+  font-size: clamp(12px, 3.6vw, 16px);
+}
+
+.App.vertical-mode .construções-quantidade {
+  font-size: clamp(20px, 5.5vw, 28px);
+}
+
+.App.vertical-mode .seção-upgrades {
+  max-height: 30%;
+}
+
+/* Telas muito baixas (ex: celular na horizontal ou janela reduzida verticalmente) */
+@media (max-height: 600px) {
+  :root {
+    --sprite-size: clamp(32px, 7vh, 48px);
+    --large-flask-size: clamp(56px, 15vh, 92px);
+  }
+
+  #cookie,
+  .App.vertical-mode #cookie {
+    width: clamp(90px, min(30vw, 33vh), 200px);
+  }
+
+  .seção-menus {
+    padding: 5px 8px;
+  }
+
+  .seção-minigames,
+  .seção-construções,
+  .seção-upgrades,
+  .tela-menu {
+    padding: 8px 10px;
+  }
+
+  .construções {
+    min-height: 40px;
+    padding: 4px 8px;
+    margin: 3px 0;
+  }
 }
